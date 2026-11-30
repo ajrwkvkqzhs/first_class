@@ -76,6 +76,12 @@
 .detail-page .detail-certificate-dialog__caption { font-weight:700; }
 .detail-page .detail-certificate-dialog__close { width:44px; height:44px; font-size:28px; }
 .detail-page .detail-certificate-dialog__image { display:block; width:auto; max-width:100%; height:auto; max-height:calc(85dvh - 100px); margin-inline:auto; object-fit:contain; }
+.detail-page .detail-certificate-dialog__viewport { max-height:calc(85dvh - 100px); overflow:auto; overscroll-behavior:contain; }
+.detail-page .detail-certificate-dialog__zoom { display:block; width:fit-content; max-width:100%; margin-inline:auto; cursor:zoom-in; }
+.detail-page .detail-certificate-dialog__zoom:focus-visible { outline:2px solid var(--primary-default); outline-offset:-2px; }
+.detail-page .detail-certificate-dialog.is-zoomed { width:var(--certificate-dialog-width); }
+.detail-page .detail-certificate-dialog.is-zoomed .detail-certificate-dialog__zoom { width:var(--certificate-zoom-width); max-width:none; margin:0; cursor:zoom-out; }
+.detail-page .detail-certificate-dialog.is-zoomed .detail-certificate-dialog__image { width:100%; max-width:none; max-height:none; }
 .detail-page .detail-info-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:24px; margin-top:70px; }
 .detail-page .detail-info-card { min-width:0; background:#fff; border:1px solid var(--border-default); padding:36px 32px 40px; }
 .detail-page .detail-info-card__eyebrow { font-size:13px; letter-spacing:.1em; color:var(--primary-default); font-weight:700; }
