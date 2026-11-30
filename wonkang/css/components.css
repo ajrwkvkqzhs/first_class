@@ -1,0 +1,207 @@
+/* Shared buttons, interaction and rounded UI surfaces. Loaded immediately after main.css. */
+/* Shared rounded CTA and directional arrow motion. */
+:root {
+    --button-radius: 999px;
+    --button-arrow-distance: 4px;
+    --button-arrow-duration: 250ms;
+}
+.hero-solution-link,
+.certifications__link,
+.product-panel__actions > a,
+.dialog-contact a,
+body.about-page .about-contact__primary,
+body.customer-page .customer-primary,
+body.customer-page .customer-secondary {
+    border-radius: var(--button-radius);
+}
+.hero-solution-link { gap: 8px; }
+.wk-button-arrow {
+    display: inline-block;
+    flex: 0 0 auto;
+    width: 20px;
+    height: 20px;
+    vertical-align: middle;
+    transform: translateX(0);
+    transition: transform var(--button-arrow-duration) ease;
+}
+.product-panel__detail:hover .detail-icon { transform: none; }
+.product-panel__detail .detail-arrow {
+    transform: translateX(0);
+    transition: transform var(--button-arrow-duration) ease;
+}
+@media (hover: hover) {
+    :is(a,button):not(:disabled):hover .wk-button-arrow,
+    .product-panel__detail:hover .detail-arrow {
+        transform: translateX(var(--button-arrow-distance));
+    }
+}
+:is(a,button):not(:disabled):focus-visible .wk-button-arrow,
+.product-panel__detail:focus-visible .detail-arrow {
+    transform: translateX(var(--button-arrow-distance));
+}
+@media (prefers-reduced-motion: reduce) {
+    .wk-button-arrow, .product-panel__detail .detail-arrow {
+        transition: none;
+        transform: none !important;
+    }
+}
+
+/* Confirmed button and media rules. */
+:root {
+    --content-radius: 12px;
+    --section-padding: clamp(95px, 9vw, 165px);
+}
+.hero-solution-link,
+.certifications__link,
+.product-panel__actions > a,
+.product-panel__detail,
+.dialog-contact a { font-weight:400; }
+.product-panel__actions > a {
+    background: transparent;
+    border-radius: var(--button-radius);
+    gap: 8px;
+}
+.product-panel__actions > a .wk-button-arrow { width:20px; height:20px; }
+.product-panel__image,
+.detail-dialog__body > img { border-radius:var(--content-radius); }
+@media(max-width:600px) {
+    .product-panel__actions > a .wk-button-arrow { width:16px; height:16px; }
+}
+
+/* Final CTA roles: no inverse-color flash for monochrome buttons. */
+:root { --button-gap:12px; --button-padding-x:24px; --button-padding-y:12px; }
+.product-panel__detail {
+    border:1px solid #fff;
+    border-radius:var(--button-radius);
+    background:transparent;
+    color:#fff;
+    height:auto;
+    min-height:44px;
+    padding:var(--button-padding-y) var(--button-padding-x);
+    gap:var(--button-gap);
+}
+.product-panel__detail:hover,.product-panel__detail:focus-visible { background:transparent;color:#fff; }
+.product-panel__actions > a {
+    height:auto;
+    min-height:44px;
+    padding-block:12px;
+    border:0;
+    background:transparent;
+    color:#fff;
+}
+.product-panel__actions > a:hover,
+.product-panel__actions > a:focus-visible {
+    background:transparent;
+    color:#fff;
+}
+.dialog-contact a { background:var(--primary-default);color:#fff;transition:background-color .2s; }
+.dialog-contact a:hover { background:var(--primary-hover); }
+/* Legacy text links are action buttons, not inline prose links. */
+body.detail-page .detail-link,
+body.about-page .about-text-link,
+body.products-page :is(.products-detail__cta,.products-contact__link,.products-card__action) {
+    display:inline-flex; align-items:center; justify-content:space-between;
+    gap:var(--button-gap); min-height:44px; height:auto; max-width:100%; width:fit-content;
+    padding:var(--button-padding-y) var(--button-padding-x);
+    border:1px solid var(--text-primary); border-radius:var(--button-radius);
+    background:#fff; color:var(--text-primary); font-weight:400;
+    text-decoration:none; line-height:1.5; box-sizing:border-box;
+    transition:background-color .2s,border-color .2s;
+}
+body.detail-page .detail-link:hover,
+body.about-page .about-text-link:hover,
+body.about-page .about-text-link:focus-visible,
+body.products-page :is(.products-detail__cta,.products-contact__link):hover,
+body.products-page .products-card__link:hover .products-card__action,
+body.products-page .products-card__link:focus-visible .products-card__action {
+    color:var(--text-primary); background:#fff; gap:var(--button-gap);
+}
+body.products-page .products-card__action { margin-top:24px; background:var(--text-primary); color:#fff; }
+body.products-page .products-card__link:hover .products-card__action,
+body.products-page .products-card__link:focus-visible .products-card__action { background:var(--text-primary);color:#fff; }
+body.detail-page .detail-link[href*="customer/contact.html"],
+body.products-page :is(.products-detail__cta,.products-contact__link)[href*="customer/contact.html"],
+body.customer-page .detail-link[href^="contact.html"] {
+    background:var(--primary-default);border-color:var(--primary-default);color:#fff;
+}
+body.detail-page .detail-link[href*="customer/contact.html"]:hover,
+body.products-page :is(.products-detail__cta,.products-contact__link)[href*="customer/contact.html"]:hover,
+body.customer-page .detail-link[href^="contact.html"]:hover {
+    background:var(--primary-hover);border-color:var(--primary-hover);color:#fff;
+}
+@media(max-width:600px) {
+    body.detail-page .detail-link,body.about-page .about-text-link,
+    body.products-page :is(.products-detail__cta,.products-contact__link,.products-card__action) { padding:10px 18px; }
+    .product-panel__detail { padding:10px 18px; }
+}
+
+/* Both original product pictograms remain white. */
+.product-panel__actions > a img {
+    filter:none;
+    transform:translateY(0);
+    transition:transform 250ms ease;
+}
+@media (hover:hover) {
+    .product-panel__actions > a:hover img { transform:translateY(-4px); }
+}
+.product-panel__actions > a:focus-visible img { transform:translateY(-4px); }
+@media (prefers-reduced-motion:reduce) {
+    .product-panel__actions > a img {
+        transition:none;
+        transform:none !important;
+    }
+}
+
+/* Shared rounded surfaces; preserve full-width section backgrounds. */
+:root { --control-radius: var(--content-radius); }
+.hero-thumb,
+.hero-sec .swiper-controls .swiper-pagination-bullet,
+.steel-service__image,
+.company-achievements__frame,
+.product-panel,
+.product-panel__image,
+.process-item__media,
+.certificate-card,
+.partner-list li,
+.footer-panel,
+.detail-dialog { border-radius: var(--content-radius); }
+.hero-thumb img,
+.process-item__media img { border-radius: inherit; }
+.hero-sec .swiper-scrollbar.swiper-scrollbar-horizontal,
+.hero-sec .swiper-scrollbar-drag { border-radius: var(--button-radius); }
+.subpage-depth__dropdown ul,
+.subpage-depth__dropdown ul a { border-radius: var(--content-radius); }
+.detail-page :is(.detail-certificate-dialog,.detail-certificate-dialog__image,
+    .detail-split__media img,.detail-product-feature img,.detail-step img,
+    .detail-logo-grid li,.detail-certificate,.detail-info-card,
+    .detail-rule-card,.detail-placeholder,.factory-overview__photo,
+    .factory-overview__photo img,.factory-capabilities__item img) {
+    border-radius: var(--content-radius);
+}
+.detail-page .directions-locations__map {
+    border-radius: var(--content-radius);
+    overflow: hidden;
+}
+.detail-page .directions-locations__tab,
+.products-page .products-tab { border-radius: var(--control-radius); }
+.detail-page .detail-certificate-dialog__close { border-radius: var(--button-radius); }
+.about-page :is(.about-overview__image img,.about-process__media,
+    .about-process__note,.about-proof__cert,.about-proof__partners,
+    .about-proof__certificates figure,.about-proof__logos li) {
+    border-radius: var(--content-radius);
+}
+.ci-page :is(.ci-logo-card,.ci-color) {
+    border-radius: var(--content-radius);
+    overflow: hidden;
+}
+.ci-page .ci-color__swatch {
+    border-radius: var(--content-radius) var(--content-radius) 0 0;
+}
+.products-page :is(.products-card,.products-card__media,
+    .products-detail__media img,.products-placeholder) {
+    border-radius: var(--content-radius);
+}
+body.customer-page .customer-form :is(input:not([type="checkbox"]):not([type="radio"]),select,textarea),
+.customer-page :is(.customer-demo,#inquiry-result,.customer-catalog-item figure,.customer-catalog-item img) {
+    border-radius: var(--control-radius);
+}
