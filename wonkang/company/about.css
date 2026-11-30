@@ -67,7 +67,7 @@
 .about-page .about-process__content h3 { margin-top:34px; color:var(--text-primary); font-size:clamp(28px,2.55vw,48px); font-weight:700; letter-spacing:-.045em; line-height:1.33; word-break:keep-all; }
 .about-page .about-process__content p { max-width:520px; margin-top:30px; color:var(--text-muted); font-size:17px; line-height:1.85; }
 .about-page .about-process__note { display:inline-flex; margin-top:30px; padding:9px 15px; background:var(--brand-neutral-200); color:var(--text-primary); font-size:12px; font-weight:700; }
-.about-page .about-process > .about-shell > .about-text-link { margin-top:80px; }
+.about-page .about-process > .about-shell > .about-text-link { display:flex; width:fit-content; max-width:100%; margin:80px auto 0; }
 
 /* Actual certificate imagery + already featured partner logos. No claims of current validity. */
 .about-page .about-proof { padding-block:clamp(100px,9vw,175px); background:var(--surface-default); }
