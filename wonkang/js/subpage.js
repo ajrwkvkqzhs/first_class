@@ -219,11 +219,48 @@ if (certDialog) {
     const image = certDialog.querySelector('.detail-certificate-dialog__image');
     const caption = certDialog.querySelector('.detail-certificate-dialog__caption');
     const closeButton = certDialog.querySelector('.detail-certificate-dialog__close');
+    const viewport = document.createElement('div');
+    viewport.className = 'detail-certificate-dialog__viewport';
+    const zoomButton = document.createElement('button');
+    zoomButton.type = 'button';
+    zoomButton.className = 'detail-certificate-dialog__zoom';
+    zoomButton.setAttribute('aria-label', '인증서 이미지 확대');
+    zoomButton.setAttribute('aria-pressed', 'false');
+    image.before(viewport);
+    viewport.append(zoomButton);
+    zoomButton.append(image);
+
+    function resetCertificateZoom() {
+        certDialog.classList.remove('is-zoomed');
+        certDialog.style.removeProperty('--certificate-dialog-width');
+        certDialog.style.removeProperty('--certificate-zoom-width');
+        zoomButton.setAttribute('aria-pressed', 'false');
+        viewport.scrollTo(0, 0);
+    }
+
+    zoomButton.addEventListener('click', () => {
+        if (certDialog.classList.contains('is-zoomed')) {
+            resetCertificateZoom();
+            return;
+        }
+        const imageWidth = image.getBoundingClientRect().width;
+        if (!imageWidth || !image.complete || !image.naturalWidth) return;
+        certDialog.style.setProperty('--certificate-dialog-width', certDialog.getBoundingClientRect().width + 'px');
+        certDialog.style.setProperty('--certificate-zoom-width', imageWidth * 2 + 'px');
+        certDialog.classList.add('is-zoomed');
+        zoomButton.setAttribute('aria-pressed', 'true');
+        viewport.scrollTo(
+            (viewport.scrollWidth - viewport.clientWidth) / 2,
+            (viewport.scrollHeight - viewport.clientHeight) / 2
+        );
+    });
+
     let returnTo = null;
     document.querySelectorAll('[data-certificate]').forEach(button => {
         button.addEventListener('click', () => {
             const source = button.querySelector('img');
             if (!source) return;
+            resetCertificateZoom();
             returnTo = button;
             image.src = source.currentSrc || source.src;
             image.alt = source.alt;
@@ -237,6 +274,7 @@ if (certDialog) {
         if (event.target === certDialog) certDialog.close();
     });
     certDialog.addEventListener('close', () => {
+        resetCertificateZoom();
         image.removeAttribute('src');
         if (returnTo && returnTo.isConnected) returnTo.focus({preventScroll:true});
     });
