@@ -70,7 +70,7 @@
 .detail-page .detail-certificate span::after { content:'↗'; color:var(--primary-default); font-size:18px; }
 .detail-page .detail-certificate:hover { border-color:var(--primary-default); }
 .detail-page .detail-certificate:focus-visible { outline:2px solid var(--primary-default); outline-offset:2px; }
-.detail-page .detail-certificate-dialog { max-width:min(920px,94vw); max-height:90dvh; padding:26px; border:0; background:#fff; box-shadow:0 20px 90px #0005; }
+.detail-page .detail-certificate-dialog { position:fixed; inset:0; margin:auto; max-width:min(920px,94vw); max-height:90dvh; padding:26px; border:0; background:#fff; box-shadow:0 20px 90px #0005; }
 .detail-page .detail-certificate-dialog::backdrop { background:#000b; }
 .detail-page .detail-certificate-dialog__top { display:flex; align-items:center; justify-content:space-between; gap:30px; margin-bottom:16px; }
 .detail-page .detail-certificate-dialog__caption { font-weight:700; }
