@@ -253,21 +253,36 @@ if (certDialog) {
         viewport.scrollTo(0, 0);
     }
 
-    zoomButton.addEventListener('click', () => {
+    zoomButton.addEventListener('click', (event) => {
         if (certDialog.classList.contains('is-zoomed')) {
             resetZoom();
             return;
         }
         if (!image.complete || !image.naturalWidth) return;
-        const width = image.getBoundingClientRect().width;
-        if (!width) return;
+        const before = image.getBoundingClientRect();
+        if (!before.width || !before.height) return;
+
+        // Keep the selected point as the focus of the enlarged image.
+        // Keyboard activation has no pointer coordinate, so use the center.
+        const clamp = (value) => Math.max(0, Math.min(1, value));
+        const x = event.detail === 0 ? 0.5 : clamp((event.clientX - before.left) / before.width);
+        const y = event.detail === 0 ? 0.5 : clamp((event.clientY - before.top) / before.height);
+
         certDialog.style.setProperty('--certificate-dialog-width', certDialog.getBoundingClientRect().width + 'px');
-        certDialog.style.setProperty('--certificate-zoom-width', width * 2 + 'px');
+        certDialog.style.setProperty('--certificate-zoom-width', before.width * 2 + 'px');
         certDialog.classList.add('is-zoomed');
         zoomButton.setAttribute('aria-pressed', 'true');
         zoomButton.setAttribute('aria-label', '인증서 이미지 확대 취소');
-        viewport.scrollTo((viewport.scrollWidth - viewport.clientWidth) / 2,
-            (viewport.scrollHeight - viewport.clientHeight) / 2);
+
+        const after = image.getBoundingClientRect();
+        const view = viewport.getBoundingClientRect();
+        viewport.scrollTo({
+            left: viewport.scrollLeft + after.left - view.left - viewport.clientLeft
+                + x * after.width - viewport.clientWidth / 2,
+            top: viewport.scrollTop + after.top - view.top - viewport.clientTop
+                + y * after.height - viewport.clientHeight / 2,
+            behavior: 'instant'
+        });
     });
     closeButton.addEventListener('click', () => certDialog.close());
     certDialog.addEventListener('click', event => {
