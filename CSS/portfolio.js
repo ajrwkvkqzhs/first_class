@@ -86,8 +86,9 @@ if(asciiSwitch){
     ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,width,height);
     ctx.fillStyle=getComputedStyle(glyphs).color;
     ctx.font=glyphFont;ctx.textAlign='center';ctx.textBaseline='middle';
+    const attract=root.dataset.theme==='light';
     const radius=Math.max(38,Math.min(105,width*.105));
-    // A stationary cursor creates a persistent exclusion zone.
+    // Dark: an exclusion field. Light: a gathering field.
     const innerRadius=radius*.58;
     const now=performance.now();
     const tick=Math.floor(now/50);
@@ -101,9 +102,10 @@ if(asciiSwitch){
       if(hovered&&!reduced.matches){
         const dx=p.bx-pointer.x,dy=p.by-pointer.y,d=Math.hypot(dx,dy);
         if(d<radius){
-          // Remap the original radius monotonically into a ring instead of adding impulses.
-          // The exclusion zone remains open for as long as the pointer is present.
-          const mapped=innerRadius+(radius-innerRadius)*d/radius;
+          // Compress the inner distances in light mode, keeping the field boundary continuous.
+          // Dark mode retains the existing persistent exclusion zone.
+          const fraction=d/radius;
+          const mapped=attract?d*(.18+.82*fraction*fraction):innerRadius+(radius-innerRadius)*fraction;
           const ux=d>.01?dx/d:Math.cos(p.angle);
           const uy=d>.01?dy/d:Math.sin(p.angle);
           tx=pointer.x+ux*mapped;
@@ -157,7 +159,7 @@ if(asciiSwitch){
   window.addEventListener('blur',reset);
   window.addEventListener('resize',rebuild);
   window.addEventListener('hashchange',()=>{reset();if(active==='home')requestAnimationFrame(rebuild)});
-  toggle.addEventListener('click',()=>paint(0));
+  toggle.addEventListener('click',scheduleAscii);
   if(reduced.addEventListener)reduced.addEventListener('change',scheduleAscii);
   rebuild();
   if(document.fonts)document.fonts.ready.then(rebuild);
