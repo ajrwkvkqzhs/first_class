@@ -14,8 +14,8 @@
   let pointer={x:W/2,y:H/2},drag=null,game=null,kind=-1,lastKind=-1,inside=false;
   let blend=0,frame=0,last=0,clock=0,color='#ddd';
   let dpr=1,bursts=[];
-  const exitMargin=36,exitGrace=1.0;
-  let outside=false,outsideTime=0;
+  // Keep the game active until the pointer passes half a diameter beyond the idle orb.
+  const orbRadius=73,exitRadius=orbRadius*2;
   function resize(){
     dpr=Math.min(devicePixelRatio||1,2);
     canvas.width=W*dpr;canvas.height=H*dpr;
@@ -80,12 +80,12 @@
   }
   function start(){
     if(inside)return;
-    inside=true;outside=false;outsideTime=0;
+    inside=true;
     const choices=names.map((_,i)=>i).filter(i=>i!==lastKind);
     lastKind=choices[Math.floor(Math.random()*choices.length)];
     reset(lastKind);
   }
-  function stop(){inside=false;drag=null;outside=false;outsideTime=0}
+  function stop(){inside=false;drag=null}
   function update(g,dt){
     if(!g||g.over||g.won)return;
     g.age+=dt;
@@ -230,18 +230,21 @@
     pointer.y=clamp((e.clientY-r.top)*H/r.height,0,H);
   }
   function enterIfCircle(){
-    if(!inside&&Math.hypot(pointer.x-W/2,pointer.y-H/2)<=73)start();
+    if(!inside&&Math.hypot(pointer.x-W/2,pointer.y-H/2)<=orbRadius)start();
   }
   canvas.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'){locate(e);enterIfCircle()}});
-  function trackRange(e){
+  function beyondOrb(e){
     const r=canvas.getBoundingClientRect();
-    outside=e.clientX<r.left-exitMargin||e.clientX>r.right+exitMargin||e.clientY<r.top-exitMargin||e.clientY>r.bottom+exitMargin;
-    if(!outside)outsideTime=0;
+    if(!r.width||!r.height)return true;
+    const x=(e.clientX-r.left)*W/r.width-W/2;
+    const y=(e.clientY-r.top)*H/r.height-H/2;
+    return Math.hypot(x,y)>=exitRadius;
   }
   document.addEventListener('pointermove',e=>{
     if(e.pointerType!=='mouse')return;
     if(!inside){if(e.target===canvas){locate(e);enterIfCircle()}return}
-    trackRange(e);locate(e);
+    if(beyondOrb(e)){stop();return}
+    locate(e);
     if(inside&&kind===1&&game&&drag&&(e.buttons&1)){
       const dx=pointer.x-drag.x,dy=pointer.y-drag.y;
       if(Math.max(Math.abs(dx),Math.abs(dy))>=10){
@@ -260,18 +263,17 @@
     if(kind===4&&game.y<=0)game.vy=132;
   });
   document.addEventListener('pointerup',()=>{drag=null});
-  canvas.addEventListener('pointerleave',e=>{if(inside&&e.pointerType==='mouse')trackRange(e)});
-  document.addEventListener('pointerout',e=>{if(inside&&e.pointerType==='mouse'&&!e.relatedTarget)outside=true});
+  canvas.addEventListener('pointerleave',e=>{if(inside&&e.pointerType==='mouse'&&beyondOrb(e))stop()});
+  document.addEventListener('pointerout',e=>{if(inside&&e.pointerType==='mouse'&&!e.relatedTarget)stop()});
   canvas.addEventListener('pointercancel',stop);
   window.addEventListener('blur',stop);
   function draw(now){
     frame=0;
     if(page.hidden||document.hidden){stop();blend=0;game=null;last=0;return}
     const dt=last?Math.min(.035,(now-last)/1000):0;last=now;clock+=dt;
-    if(inside&&outside){outsideTime+=dt;if(outsideTime>=exitGrace)stop()}
     blend=clamp(blend+(inside?1:-1)*dt*3.2,0,1);
     if(reduced.matches)blend=inside?1:0;
-    if(inside&&!outside&&blend>.8)update(game,dt);
+    if(inside&&blend>.8)update(game,dt);
     const style=getComputedStyle(document.documentElement);color=style.getPropertyValue('--art').trim()||'#ddd';
     ctx.clearRect(0,0,W,H);ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=color;
     ctx.globalAlpha=1-blend;wave(clock);
