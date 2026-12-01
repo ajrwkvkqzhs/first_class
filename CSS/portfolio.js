@@ -45,6 +45,7 @@ if(asciiSwitch){
     ['echo "','"' ]
   ];
   let syntaxIndex=0;
+  let syntaxAnimations=[];
   function fitSyntax(){
     const bounds=asciiSwitch.getBoundingClientRect();
     if(!bounds.width)return;
@@ -64,7 +65,7 @@ if(asciiSwitch){
     suffix.textContent=snippets[syntaxIndex][1];
     fitSyntax();
     // Animate the text swap without overriding the interaction opacity transition.
-    for(const part of [prefix,suffix])if(part.animate)part.animate([{filter:'opacity(0)'},{filter:'opacity(1)'}],{duration:180,easing:'ease-out'});
+    syntaxAnimations=[prefix,suffix].filter(part=>typeof part.animate==='function').map(part=>part.animate([{filter:'opacity(0)'},{filter:'opacity(1)'}],{duration:180,easing:'ease-out'}));
   }
   window.setInterval(rotateSyntax,2600);
   const ctx=glyphs.getContext('2d');
@@ -177,8 +178,12 @@ if(asciiSwitch){
   }
   function scheduleAscii(){
     target=particles.length&&(hovered||pinned)?1:0;
-    asciiSwitch.dataset.asciiActive=String(Boolean(target));
-    if(target)for(const part of [prefix,suffix])for(const animation of part.getAnimations?.()||[])animation.cancel();
+    const nextState=String(Boolean(target));
+    if(asciiSwitch.dataset.asciiActive!==nextState){
+      // Cancel only language-swap animations, never the CSS fade transition.
+      if(target){for(const animation of syntaxAnimations)animation.cancel();syntaxAnimations=[];}
+      asciiSwitch.dataset.asciiActive=nextState;
+    }
     if(reduced.matches){if(frame)cancelAnimationFrame(frame);frame=0;previous=0;progress=target;paint(1000);return}
     if(!frame){previous=0;frame=requestAnimationFrame(animate)}
   }
