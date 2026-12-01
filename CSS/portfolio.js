@@ -32,6 +32,41 @@ const asciiSwitch=document.querySelector('.ascii-switch');
 if(asciiSwitch){
   const word=asciiSwitch.querySelector('.ascii-word');
   const glyphs=asciiSwitch.querySelector('.ascii-glyphs');
+  const prefix=word.querySelector('.ascii-prefix');
+  const suffix=word.querySelector('.ascii-suffix');
+  const snippets=[
+    ['printf("','");'],
+    ['print("','")'],
+    ['console.log("','");'],
+    ['println!("','");'],
+    ['System.out.println("','");'],
+    ['puts "','"' ],
+    ['fmt.Println("','")'],
+    ['echo "','"' ]
+  ];
+  let syntaxIndex=0;
+  function fitSyntax(){
+    const bounds=asciiSwitch.getBoundingClientRect();
+    if(!bounds.width)return;
+    for(const [part,leftSide] of [[prefix,true],[suffix,false]]){
+      part.style.fontSize='';
+      const box=part.getBoundingClientRect();
+      const available=leftSide?box.right-bounds.left:bounds.right-box.left;
+      if(box.width>available&&available>0){
+        part.style.fontSize=(parseFloat(getComputedStyle(part).fontSize)*available/box.width*.97)+'px';
+      }
+    }
+  }
+  function rotateSyntax(){
+    if(active!=='home'||document.hidden||reduced.matches||hovered||pinned||progress>0)return;
+    syntaxIndex=(syntaxIndex+1)%snippets.length;
+    prefix.textContent=snippets[syntaxIndex][0];
+    suffix.textContent=snippets[syntaxIndex][1];
+    fitSyntax();
+    // Animate the text swap without overriding the interaction opacity transition.
+    for(const part of [prefix,suffix])if(part.animate)part.animate([{filter:'opacity(0)'},{filter:'opacity(1)'}],{duration:180,easing:'ease-out'});
+  }
+  window.setInterval(rotateSyntax,2600);
   const ctx=glyphs.getContext('2d');
   const sampler=document.createElement('canvas');
   const sample=sampler.getContext('2d',{willReadFrequently:true});
@@ -65,14 +100,14 @@ if(asciiSwitch){
     sample.font=font;sample.fillStyle='#fff';sample.textAlign='center';sample.textBaseline='alphabetic';
     for(const line of lines){
       const box=line.getBoundingClientRect();
-      const metrics=sample.measureText(line.textContent);
+      const metrics=sample.measureText(line.querySelector('.ascii-line-text').textContent);
       const ascent=metrics.actualBoundingBoxAscent||parseFloat(ws.fontSize)*.8;
       const descent=metrics.actualBoundingBoxDescent||0;
       const fontAscent=metrics.fontBoundingBoxAscent;
       const fontDescent=metrics.fontBoundingBoxDescent;
       const baseline=Number.isFinite(fontAscent)&&Number.isFinite(fontDescent)
         ?(fontAscent-fontDescent)/2:(ascent-descent)/2;
-      sample.fillText(line.textContent,box.left-rect.left+box.width/2,box.top-rect.top+box.height/2+baseline);
+      sample.fillText(line.querySelector('.ascii-line-text').textContent,box.left-rect.left+box.width/2,box.top-rect.top+box.height/2+baseline);
     }
     const data=sample.getImageData(0,0,sampler.width,sampler.height).data;
     const left=0,top=0;
@@ -142,6 +177,8 @@ if(asciiSwitch){
   }
   function scheduleAscii(){
     target=particles.length&&(hovered||pinned)?1:0;
+    asciiSwitch.dataset.asciiActive=String(Boolean(target));
+    if(target)for(const part of [prefix,suffix])for(const animation of part.getAnimations?.()||[])animation.cancel();
     if(reduced.matches){if(frame)cancelAnimationFrame(frame);frame=0;previous=0;progress=target;paint(1000);return}
     if(!frame){previous=0;frame=requestAnimationFrame(animate)}
   }
@@ -154,7 +191,7 @@ if(asciiSwitch){
     hovered=false;pinned=false;pointer.x=pointer.y=-9999;lastPointerMove=-Infinity;
     asciiSwitch.setAttribute('aria-pressed','false');scheduleAscii();
   }
-  function rebuild(){buildMask();scheduleAscii()}
+  function rebuild(){fitSyntax();buildMask();scheduleAscii()}
   asciiSwitch.addEventListener('pointerenter',event=>{if(event.pointerType==='mouse'){if(!particles.length)buildMask();hovered=true;locate(event);scheduleAscii()}});
   asciiSwitch.addEventListener('pointermove',event=>{if(event.pointerType==='mouse'&&hovered){locate(event);scheduleAscii()}});
   asciiSwitch.addEventListener('pointerleave',event=>{if(event.pointerType==='mouse'){hovered=false;pointer.x=pointer.y=-9999;scheduleAscii()}});
