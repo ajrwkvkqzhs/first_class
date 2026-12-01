@@ -412,3 +412,9 @@ html{scrollbar-gutter:stable both-edges}
 .home-page .ascii-code{opacity:1;transition:opacity 420ms ease-in-out}
 .home-page .ascii-switch[data-ascii-active="true"] .ascii-code{opacity:0}
 @media(prefers-reduced-motion:reduce){.home-page .ascii-code{transition:none}}
+
+/* Hidden arcade: an unobtrusive ASCII object beneath the profile, not a card. */
+.about-page .profile{align-content:start;row-gap:clamp(10px,2vh,22px)}
+.about-egg{grid-column:1/-1;display:flex;justify-content:flex-start;align-items:center;min-width:0;margin-top:clamp(34px,calc(4vh + 12px),50px)}
+.ascii-arcade{display:block;width:min(100%,240px);height:auto;max-height:clamp(108px,21vh,160px);aspect-ratio:3/2;touch-action:pan-y;user-select:none}
+@media(max-width:700px){.about-egg{justify-content:flex-start;margin-top:34px}.ascii-arcade{max-height:128px}}
