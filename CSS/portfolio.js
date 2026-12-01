@@ -39,7 +39,7 @@ if(asciiSwitch){
   const pointer={x:-9999,y:-9999};
   let particles=[],width=0,height=0,dpr=1,cellWidth=1,cellHeight=1,glyphFont='';
   let progress=0,target=0,frame=0,previous=0,hovered=false,pinned=false;
-  let lastPointerMove=-Infinity,lastGlyphTick=-1;
+  let lastGlyphTick=-1;
   const seed=(x,y)=>{const n=Math.sin(x*127.1+y*311.7)*43758.5453;return n-Math.floor(n)};
   function buildMask(){
     if(!ctx||!sample)return;
@@ -87,9 +87,9 @@ if(asciiSwitch){
     ctx.fillStyle=getComputedStyle(glyphs).color;
     ctx.font=glyphFont;ctx.textAlign='center';ctx.textBaseline='middle';
     const radius=Math.max(38,Math.min(105,width*.105));
-    const strength=radius*.95;
+    // A stationary cursor creates a persistent exclusion zone.
+    const innerRadius=radius*.58;
     const now=performance.now();
-    const movingPointer=hovered&&now-lastPointerMove<85;
     const tick=Math.floor(now/50);
     const shuffle=hovered&&!reduced.matches&&tick!==lastGlyphTick;
     if(shuffle)lastGlyphTick=tick;
@@ -98,12 +98,16 @@ if(asciiSwitch){
     for(const p of particles){
       let tx=p.bx,ty=p.by;
       if(shuffle)p.char=symbols[Math.floor(Math.random()*symbols.length)];
-      if(movingPointer&&!reduced.matches){
+      if(hovered&&!reduced.matches){
         const dx=p.bx-pointer.x,dy=p.by-pointer.y,d=Math.hypot(dx,dy);
         if(d<radius){
-          const force=strength*Math.pow(1-d/radius,1.45);
-          tx+=(d>.01?dx/d:Math.cos(p.angle))*force;
-          ty+=(d>.01?dy/d:Math.sin(p.angle))*force;
+          // Remap the original radius monotonically into a ring instead of adding impulses.
+          // The exclusion zone remains open for as long as the pointer is present.
+          const mapped=innerRadius+(radius-innerRadius)*d/radius;
+          const ux=d>.01?dx/d:Math.cos(p.angle);
+          const uy=d>.01?dy/d:Math.sin(p.angle);
+          tx=pointer.x+ux*mapped;
+          ty=pointer.y+uy*mapped;
         }
       }
       p.x+=(tx-p.x)*ease;p.y+=(ty-p.y)*ease;
@@ -134,10 +138,10 @@ if(asciiSwitch){
   function locate(event){
     const box=asciiSwitch.getBoundingClientRect();
     pointer.x=event.clientX-box.left;pointer.y=event.clientY-box.top;
-    lastPointerMove=performance.now();
+    
   }
   function reset(){
-    hovered=false;pinned=false;pointer.x=pointer.y=-9999;lastPointerMove=-Infinity;
+    hovered=false;pinned=false;pointer.x=pointer.y=-9999;
     asciiSwitch.setAttribute('aria-pressed','false');scheduleAscii();
   }
   function rebuild(){buildMask();scheduleAscii()}
