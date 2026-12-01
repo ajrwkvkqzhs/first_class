@@ -14,6 +14,8 @@
   let pointer={x:W/2,y:H/2},drag=null,game=null,kind=-1,lastKind=-1,inside=false;
   let blend=0,frame=0,last=0,clock=0,color='#ddd';
   let dpr=1,bursts=[];
+  const exitMargin=36,exitGrace=1.0;
+  let outside=false,outsideTime=0;
   function resize(){
     dpr=Math.min(devicePixelRatio||1,2);
     canvas.width=W*dpr;canvas.height=H*dpr;
@@ -72,18 +74,18 @@
     }else if(k===3){
       Object.assign(g,{py:clamp(pointer.y,31,H-21),ai:H/2,x:W/2,y:H/2,vx:-100,vy:rand(-48,48),opponent:0});
     }else{
-      Object.assign(g,{y:0,vy:0,obstacles:[],spawn:.85,distance:0,speed:78});
+      Object.assign(g,{y:0,vy:0,obstacles:[],spawn:1.4,distance:0,speed:78});
     }
     game=g;
   }
   function start(){
     if(inside)return;
-    inside=true;
+    inside=true;outside=false;outsideTime=0;
     const choices=names.map((_,i)=>i).filter(i=>i!==lastKind);
     lastKind=choices[Math.floor(Math.random()*choices.length)];
     reset(lastKind);
   }
-  function stop(){inside=false;drag=null}
+  function stop(){inside=false;drag=null;outside=false;outsideTime=0}
   function update(g,dt){
     if(!g||g.over||g.won)return;
     g.age+=dt;
@@ -164,7 +166,7 @@
       g.vy-=260*dt;g.y+=g.vy*dt;
       if(g.y<=0){g.y=0;g.vy=0}
       g.spawn-=dt;
-      if(g.spawn<=0){g.obstacles.push({x:W+10,h:Math.random()<.35?25:17});g.spawn=rand(.95,1.45)}
+      if(g.spawn<=0){g.obstacles.push({x:W+10,h:Math.random()<.35?25:17});g.spawn=rand(1.55,2.25)}
       for(const o of g.obstacles){
         o.x-=g.speed*dt;
         // Inset hitboxes follow the visible ASCII strokes rather than a center-point radius.
@@ -231,9 +233,15 @@
     if(!inside&&Math.hypot(pointer.x-W/2,pointer.y-H/2)<=73)start();
   }
   canvas.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'){locate(e);enterIfCircle()}});
-  canvas.addEventListener('pointermove',e=>{
+  function trackRange(e){
+    const r=canvas.getBoundingClientRect();
+    outside=e.clientX<r.left-exitMargin||e.clientX>r.right+exitMargin||e.clientY<r.top-exitMargin||e.clientY>r.bottom+exitMargin;
+    if(!outside)outsideTime=0;
+  }
+  document.addEventListener('pointermove',e=>{
     if(e.pointerType!=='mouse')return;
-    locate(e);enterIfCircle();
+    if(!inside){if(e.target===canvas){locate(e);enterIfCircle()}return}
+    trackRange(e);locate(e);
     if(inside&&kind===1&&game&&drag&&(e.buttons&1)){
       const dx=pointer.x-drag.x,dy=pointer.y-drag.y;
       if(Math.max(Math.abs(dx),Math.abs(dy))>=10){
@@ -251,17 +259,19 @@
     if(kind===1)drag={...pointer};
     if(kind===4&&game.y<=0)game.vy=132;
   });
-  canvas.addEventListener('pointerup',()=>{drag=null});
-  canvas.addEventListener('pointerleave',stop);
+  document.addEventListener('pointerup',()=>{drag=null});
+  canvas.addEventListener('pointerleave',e=>{if(inside&&e.pointerType==='mouse')trackRange(e)});
+  document.addEventListener('pointerout',e=>{if(inside&&e.pointerType==='mouse'&&!e.relatedTarget)outside=true});
   canvas.addEventListener('pointercancel',stop);
   window.addEventListener('blur',stop);
   function draw(now){
     frame=0;
     if(page.hidden||document.hidden){stop();blend=0;game=null;last=0;return}
     const dt=last?Math.min(.035,(now-last)/1000):0;last=now;clock+=dt;
+    if(inside&&outside){outsideTime+=dt;if(outsideTime>=exitGrace)stop()}
     blend=clamp(blend+(inside?1:-1)*dt*3.2,0,1);
     if(reduced.matches)blend=inside?1:0;
-    if(inside&&blend>.8)update(game,dt);
+    if(inside&&!outside&&blend>.8)update(game,dt);
     const style=getComputedStyle(document.documentElement);color=style.getPropertyValue('--art').trim()||'#ddd';
     ctx.clearRect(0,0,W,H);ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=color;
     ctx.globalAlpha=1-blend;wave(clock);
