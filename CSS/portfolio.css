@@ -419,16 +419,35 @@ html{scrollbar-gutter:stable both-edges}
 .ascii-arcade{display:block;width:min(100%,240px);height:auto;max-height:clamp(108px,21vh,160px);aspect-ratio:3/2;touch-action:pan-y;user-select:none}
 @media(max-width:700px){.about-egg{justify-content:flex-start;margin-top:34px}.ascii-arcade{max-height:128px}}
 
-/* Works: monochrome assembly diagrams. Scroll controls progress; no new layout. */
+/* Works: the selected storyboard examples play while in view.
+   Outside the viewport or with reduced motion, the complete diagram remains visible. */
 .works-page .motion-surface{fill:var(--photo);fill-opacity:.48}
-.works-page .motion-draw{stroke-dasharray:1;stroke-dashoffset:var(--draw-offset,0)}
-.works-page .motion-guide{opacity:var(--guide-opacity,0)}
+.works-page .motion-draw{stroke-dasharray:1;stroke-dashoffset:0}
+.works-page .motion-guide{opacity:0}
 .works-page .motion-card{transform-box:fill-box;transform-origin:center}
 .works-page .motion-signals{opacity:0;pointer-events:none}
-.works-page .motion-circuit.is-motion-live .motion-signals{opacity:1}
-.works-page .motion-website.is-motion-live .motion-pointer{animation:works-pointer-tap 4s ease-in-out infinite}
-@keyframes works-pointer-tap{0%,65%,100%{transform:translate(0,0)}75%{transform:translate(-3px,-3px)}85%{transform:translate(0,0)}}
+.works-page .is-motion-live .motion-step[data-step="0"]{animation:works-frame 7s linear infinite}
+.works-page .is-motion-live .motion-step[data-step="0"] .motion-draw{animation:works-frame-draw 7s linear infinite}
+.works-page .is-motion-live .motion-step[data-step="1"]{animation:works-content 7s ease-in-out infinite}
+.works-page .is-motion-live .motion-step[data-step="2"]{animation:works-cards 7s ease-in-out infinite}
+.works-page .is-motion-live .motion-step[data-step="3"]{animation:works-final 7s ease-in-out infinite}
+.works-page .motion-website.is-motion-live .motion-guide{animation:works-guide 7s ease-in-out infinite}
+.works-page .motion-website.is-motion-live .motion-cursor{animation:works-cursor-enter 7s ease-in-out infinite}
+.works-page .motion-website.is-motion-live .motion-pointer{animation:works-pointer-tap 7s ease-in-out infinite}
+.works-page .motion-circuit.is-motion-live .motion-step[data-step="2"] .motion-draw{animation:works-trace-draw 7s linear infinite}
+.works-page .motion-circuit.is-motion-live .motion-signals{animation:works-signals 7s linear infinite}
+@keyframes works-frame{0%,100%{opacity:.35}8%,91%{opacity:1}}
+@keyframes works-frame-draw{0%,100%{stroke-dashoffset:.85}25%,91%{stroke-dashoffset:0}}
+@keyframes works-content{0%,13%,100%{opacity:0;transform:translateY(12px)}35%,91%{opacity:1;transform:translateY(0)}}
+@keyframes works-cards{0%,30%,100%{opacity:0;transform:translateY(12px)}50%,91%{opacity:1;transform:translateY(0)}}
+@keyframes works-final{0%,44%,100%{opacity:0}60%,91%{opacity:1}}
+@keyframes works-guide{0%,100%{opacity:0}10%,38%{opacity:.4}60%{opacity:0}}
+@keyframes works-cursor-enter{0%,51%,100%{opacity:0;transform:translate(-42px,22px)}68%,91%{opacity:1;transform:translate(0,0)}}
+@keyframes works-pointer-tap{0%,70%,82%,100%{transform:translate(0,0)}76%{transform:translate(-3px,-3px)}}
+@keyframes works-trace-draw{0%,30%,100%{stroke-dashoffset:1}55%,91%{stroke-dashoffset:0}}
+@keyframes works-signals{0%,55%,94%,100%{opacity:0}60%,90%{opacity:1}}
 @media(prefers-reduced-motion:reduce){
+  .works-page .motion-graphic *{animation:none!important}
   .works-page .motion-signals{display:none}
-  .works-page .motion-pointer{animation:none!important}
 }
+
