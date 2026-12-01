@@ -58,7 +58,7 @@ if(asciiSwitch){
     }
   }
   function rotateSyntax(){
-    if(active!=='home'||document.hidden||reduced.matches)return;
+    if(active!=='home'||document.hidden||reduced.matches||hovered||pinned||progress>0)return;
     syntaxIndex=(syntaxIndex+1)%snippets.length;
     prefix.textContent=snippets[syntaxIndex][0];
     suffix.textContent=snippets[syntaxIndex][1];
@@ -176,6 +176,7 @@ if(asciiSwitch){
   }
   function scheduleAscii(){
     target=particles.length&&(hovered||pinned)?1:0;
+    if(target)for(const part of [prefix,suffix])for(const animation of part.getAnimations?.()||[])animation.cancel();
     if(reduced.matches){if(frame)cancelAnimationFrame(frame);frame=0;previous=0;progress=target;paint(1000);return}
     if(!frame){previous=0;frame=requestAnimationFrame(animate)}
   }

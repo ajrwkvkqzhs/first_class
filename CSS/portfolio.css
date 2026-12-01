@@ -407,3 +407,6 @@ html{scrollbar-gutter:stable both-edges}
 .home-page .ascii-prefix{right:calc(100% + 8px)}
 .home-page .ascii-suffix{left:calc(100% + 8px)}
 @media(max-width:700px){.home-page .ascii-prefix{right:calc(100% + 4px)}.home-page .ascii-suffix{left:calc(100% + 4px)}}
+
+/* Hide output syntax while the greeting transforms to ASCII. */
+.home-page .ascii-code{opacity:calc(1 - var(--morph,0))}
