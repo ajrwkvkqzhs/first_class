@@ -14,8 +14,8 @@
   let pointer={x:W/2,y:H/2},drag=null,game=null,kind=-1,lastKind=-1,inside=false;
   let blend=0,frame=0,last=0,clock=0,color='#ddd';
   let dpr=1,bursts=[];
-  // Keep the game active until the pointer passes half a diameter beyond the idle orb.
-  const orbRadius=73,exitRadius=orbRadius*2;
+  // Keep the game active until the pointer passes half a diameter beyond the idle orb, with a small extra tolerance.
+  const orbRadius=73,exitRadius=orbRadius*2+10;
   function resize(){
     dpr=Math.min(devicePixelRatio||1,2);
     canvas.width=W*dpr;canvas.height=H*dpr;
