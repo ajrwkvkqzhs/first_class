@@ -18,12 +18,45 @@ const entries=[...document.querySelectorAll('.entry')];
 const filters=[...document.querySelectorAll('[data-filter]')];
 function filter(category){let count=0;for(const entry of entries){entry.hidden=category!=='all'&&entry.dataset.category!==category;if(!entry.hidden)count++;else entry.open=false}for(const button of filters){if(button.hasAttribute('aria-pressed'))button.setAttribute('aria-pressed',String(button.dataset.filter===category))}document.querySelector('.empty-state').hidden=count!==0}
 for(const button of filters)button.addEventListener('click',()=>filter(button.dataset.filter));
-// Each pictogram uses the same four stages as the Figma storyboard.
+// Scroll-linked, reversible assembly: the existing route and layout are unchanged.
 let queued=false;
 const clamp=n=>Math.max(0,Math.min(1,n));
-function updateMotion(){queued=false;if(active!=='works')return;for(const graphic of document.querySelectorAll('.motion-graphic')){const box=graphic.getBoundingClientRect();const viewport=window.innerHeight;const progress=reduced.matches?1:clamp((viewport-box.top)/(viewport*.75));for(const step of graphic.querySelectorAll('[data-step]')){const i=Number(step.dataset.step);const t=clamp((progress-i*.22)/.34);const ease=t*t*(3-2*t);step.style.opacity=String(ease);step.style.transform='translateY('+((1-ease)*9)+'px)'}}}
+const smooth=n=>{const t=clamp(n);return t*t*(3-2*t)};
+function updateMotion(){
+  queued=false;
+  if(active!=='works'){
+    for(const graphic of document.querySelectorAll('.motion-graphic'))graphic.classList.remove('is-motion-live');
+    return;
+  }
+  const vh=window.innerHeight;
+  for(const graphic of document.querySelectorAll('.motion-graphic')){
+    const svg=graphic.querySelector('svg');
+    const box=svg.getBoundingClientRect();
+    const progress=reduced.matches?1:clamp((vh-box.top)/(vh*.76));
+    for(const step of svg.querySelectorAll('[data-step]')){
+      const i=Number(step.dataset.step);
+      const t=smooth((progress-i*.21)/.36);
+      step.style.opacity=String(t);
+      step.style.setProperty('--draw-offset',String(1-t));
+      step.style.transform=reduced.matches?'none':i===3&&graphic.classList.contains('motion-website')
+        ?'translate('+(-42*(1-t))+'px,'+(22*(1-t))+'px)'
+        :'translateY('+((i===0||graphic.classList.contains('motion-circuit')&&i===2?0:16)*(1-t))+'px)';
+    }
+    for(const card of svg.querySelectorAll('[data-card]')){
+      const t=smooth((progress-.42-Number(card.dataset.card)*.045)/.22);
+      card.style.opacity=String(t);
+      card.style.transform=reduced.matches?'none':'translateY('+((1-t)*10)+'px)';
+    }
+    svg.style.setProperty('--guide-opacity',String(reduced.matches?0:.4*smooth(progress/.2)*(1-smooth((progress-.45)/.32))));
+    const live=!reduced.matches&&progress>=.98&&box.bottom>0&&box.top<vh&&!document.hidden;
+    graphic.classList.toggle('is-motion-live',live);
+    if(graphic.classList.contains('motion-circuit')&&typeof svg.pauseAnimations==='function'){
+      if(live)svg.unpauseAnimations();else svg.pauseAnimations();
+    }
+  }
+}
 function schedule(){if(!queued){queued=true;requestAnimationFrame(updateMotion)}}
-window.addEventListener('scroll',schedule,{passive:true});window.addEventListener('resize',schedule);if(reduced.addEventListener)reduced.addEventListener('change',schedule);
+window.addEventListener('scroll',schedule,{passive:true});window.addEventListener('resize',schedule);document.addEventListener('visibilitychange',schedule);if(reduced.addEventListener)reduced.addEventListener('change',schedule);
 theme(chosen || 'dark');
 route(true);
 
