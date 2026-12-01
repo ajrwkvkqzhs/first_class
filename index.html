@@ -7,8 +7,9 @@
 <title>Make — Portfolio</title>
 <script>try{const t=localStorage.getItem('ckh-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="stylesheet" href="font/default/css/pretendardvariable.css">
-<link rel="stylesheet" href="CSS/portfolio.css?v=31">
-<script src="CSS/portfolio.js?v=25" defer></script>
+<link rel="stylesheet" href="CSS/portfolio.css?v=32">
+<script src="CSS/works-motion.js?v=1" defer></script>
+<script src="CSS/portfolio.js?v=26" defer></script>
 <script src="CSS/about-arcade.js?v=7" defer></script>
 </head>
 <body>
@@ -43,56 +44,77 @@
 <div class="page-heading"><h1 tabindex="-1">Works.</h1></div>
 <div class="works-stage" tabindex="0" aria-label="프로젝트 모션 무대. 스크롤 또는 방향키로 재생">
 <article class="work-project" data-work-scene="0"><div class="project-feature"><div class="motion-graphic motion-website">
-<svg xmlns="http://www.w3.org/2000/svg" width="520" height="338" viewBox="0 0 520 338" aria-hidden="true" focusable="false">
-  <g transform="translate(0 15)" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
-    <g class="motion-guide" opacity=".35" stroke-dasharray="4 6" stroke-width=".7"><path d="M76 22V259M99 22V259M421 22V259M444 22V259M48 55H472M48 237H472"/></g>
-    <g class="motion-step" data-step="0">
-      <rect class="motion-draw" pathLength="1" x="76" y="33" width="368" height="219" rx="4"/>
-      <path class="motion-draw" pathLength="1" d="M76 55H444"/>
-      <g fill="currentColor" stroke="none" opacity=".65"><circle cx="87" cy="44" r="2"/><circle cx="96" cy="44" r="2"/><circle cx="105" cy="44" r="2"/></g>
-    </g>
-    <g class="motion-step" data-step="1">
-      <rect x="89" y="66" width="342" height="94" class="motion-surface" stroke-opacity=".55"/>
-      <path d="M280 150L335 77L425 150M316 150L366 103L425 150" stroke-opacity=".4"/>
-      <g stroke="none" fill="currentColor"><text x="105" y="84" font-size="8" opacity=".7">WONKANG METAL</text><text x="105" y="113" font-size="20" font-weight="700">Steel Casting.</text></g>
-      <path d="M106 125H218M106 132H190" stroke-opacity=".5"/>
-      <rect x="105" y="141" width="38" height="9" stroke-opacity=".8"/>
-    </g>
-    <g class="motion-step" data-step="2">
-      <g class="motion-card" data-card="0"><rect x="89" y="172" width="106" height="67" class="motion-surface" stroke-opacity=".65"/><rect x="99" y="181" width="86" height="26" stroke-opacity=".3"/><path d="M99 228H150" stroke-opacity=".45"/><text x="99" y="220" font-size="8" fill="currentColor" stroke="none">PRODUCTS</text></g><g class="motion-card" data-card="1"><rect x="207" y="172" width="106" height="67" class="motion-surface" stroke-opacity=".65"/><rect x="217" y="181" width="86" height="26" stroke-opacity=".3"/><path d="M217 228H268" stroke-opacity=".45"/><text x="217" y="220" font-size="8" fill="currentColor" stroke="none">PROCESS</text></g><g class="motion-card" data-card="2"><rect x="325" y="172" width="106" height="67" class="motion-surface" stroke-opacity=".65"/><rect x="335" y="181" width="86" height="26" stroke-opacity=".3"/><path d="M335 228H386" stroke-opacity=".45"/><text x="335" y="220" font-size="8" fill="currentColor" stroke="none">QUALITY</text></g>
-    </g>
-    <g class="motion-step motion-cursor" data-step="3"><g class="motion-pointer" fill="currentColor" stroke="var(--bg)" stroke-width="1"><path d="M139 145v20l5-6 6 8 4-3-6-8 8-1z"/></g></g>
-  </g>
-  <g font-size="9" font-family="monospace" fill="currentColor" opacity=".55"><text x="444" y="308" text-anchor="end">01</text></g>
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" viewBox="0 0 800 500" aria-hidden="true" focusable="false">
+<defs>
+<pattern id="wm-grid" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="6" cy="6" r=".65" fill="var(--wm-dim)"/></pattern>
+<pattern id="wm-ascii" width="17" height="14" patternUnits="userSpaceOnUse"><text x="0" y="10" font-size="10" fill="var(--wm-mid)" font-family="monospace">:+</text></pattern>
+<pattern id="wm-dense" width="15" height="11" patternUnits="userSpaceOnUse"><text x="0" y="9" font-size="10" fill="var(--wm-bright)" font-family="monospace">#%</text></pattern>
+<clipPath id="wm-screen"><rect x="104" y="107" width="592" height="312"/></clipPath>
+<clipPath id="wm-foundry"><rect x="104" y="107" width="592" height="312"/></clipPath>
+<clipPath id="wm-metal"><path d="M440 110L646 110L624 166L599 211L510 211L464 165Z"/></clipPath>
+<clipPath id="wm-stream"><path d="M548 200L564 200L559 319L548 337L541 315Z"/></clipPath>
+</defs>
+<g class="wm-guides" stroke="var(--wm-mid)" stroke-width=".65" stroke-dasharray="4 6">
+<path d="M104 30V466M696 30V466M48 77H752M48 419H752M400 38V462M89 77H119M104 62V92M681 419H711M696 404V434"/>
+<rect x="104" y="77" width="592" height="342" fill="url(#wm-grid)" stroke="none"/>
+</g>
+<rect class="wm-frame" x="103.5" y="76.5" width="593" height="343" rx="2" fill="none" stroke="var(--wm-bright)" stroke-width="1.4" pathLength="1"/>
+<g clip-path="url(#wm-screen)">
+<g class="wm-content">
+<g class="wm-hero-art" clip-path="url(#wm-foundry)">
+<rect x="104" y="107" width="592" height="312" fill="var(--wm-surface)"/>
+<rect x="410" y="107" width="286" height="312" fill="url(#wm-ascii)"/>
+<g stroke="var(--wm-mid)" stroke-width="1.2" opacity=".5" fill="none"><path d="M416 111V408M461 110V408M669 110V408M420 151H696M421 384H696M637 110L677 237L641 385"/></g>
+<path d="M440 110L646 110L624 166L599 211L510 211L464 165Z" fill="var(--wm-metal)" stroke="var(--wm-bright)" stroke-width="1.1"/>
+<rect x="435" y="107" width="220" height="114" fill="url(#wm-dense)" clip-path="url(#wm-metal)" opacity=".8"/>
+<ellipse cx="555" cy="333" rx="79" ry="25" fill="var(--wm-metal)" stroke="var(--wm-mid)"/>
+<ellipse cx="555" cy="329" rx="65" ry="15" fill="url(#wm-dense)" stroke="var(--wm-bright)"/>
+<path d="M476 333L494 389H616L634 333" fill="url(#wm-ascii)" stroke="var(--wm-mid)"/>
+<path d="M548 200L564 200L559 319L548 337L541 315Z" fill="var(--wm-mid)"/>
+<rect x="540" y="200" width="28" height="140" fill="url(#wm-dense)" clip-path="url(#wm-stream)"/>
+<g class="wm-spark" fill="var(--fg)" font-family="monospace" font-size="12"><text x="531" y="296">+</text><text x="581" y="300">*</text><text x="514" y="318">.</text><text x="599" y="325">+</text><text x="569" y="287">.</text></g>
+<path d="M104 107H417V419H104Z" fill="var(--bg)" opacity=".78"/>
+</g>
+<g class="wm-copy">
+<text x="132" y="183" fill="var(--muted)" font-size="10" letter-spacing="2">WONKANG METAL</text>
+<text x="130" y="230" fill="var(--fg)" font-size="27" font-weight="700">금속의 가치를 만드는</text>
+<text x="130" y="267" fill="var(--fg)" font-size="31" font-weight="700">정밀 주조 기술</text>
+<path d="M132 293H319M132 302H265" stroke="var(--wm-mid)" stroke-width="1.4"/>
+<rect x="132" y="324" width="89" height="26" fill="none" stroke="var(--wm-bright)"/>
+<text x="176" y="340" fill="var(--fg)" font-size="10" text-anchor="middle">자세히 보기 ↗</text>
+<path d="M132 392H306M320 392H476M490 392H665" stroke="var(--wm-mid)" stroke-width="1"/>
+<path d="M132 392H245" stroke="var(--fg)" stroke-width="2"/>
+</g>
+<g class="wm-lower">
+<rect x="104" y="419" width="592" height="268" fill="var(--wm-surface)"/>
+<text x="132" y="454" fill="var(--wm-bright)" font-size="10" letter-spacing="1">MANUFACTURING</text>
+<text x="130" y="486" fill="var(--fg)" font-size="24" font-weight="700">Our expertise.</text>
+<g class="wm-card"><rect x="132" y="509" width="169" height="143" stroke="var(--wm-mid)" fill="var(--wm-surface)"/><rect x="140" y="517" width="153" height="94" fill="url(#wm-ascii)"/><path d='M161 582L190 538L263 538L279 582L248 601H184Z' fill='url(#wm-dense)' stroke='var(--wm-bright)'/><text x="141" y="630" fill="var(--fg)" font-size="12">Steel Casting</text><text x="285" y="630" fill="var(--wm-bright)" font-size="12" text-anchor="end">↗</text></g><g class="wm-card"><rect x="316" y="509" width="169" height="143" stroke="var(--wm-mid)" fill="var(--wm-surface)"/><rect x="324" y="517" width="153" height="94" fill="url(#wm-ascii)"/><circle cx='401' cy='563' r='37' fill='url(#wm-dense)' stroke='var(--wm-bright)' stroke-width='2'/><circle cx='401' cy='563' r='19' fill='var(--wm-surface)' stroke='var(--wm-mid)'/><text x="325" y="630" fill="var(--fg)" font-size="12">Alloy Steel</text><text x="469" y="630" fill="var(--wm-bright)" font-size="12" text-anchor="end">↗</text></g><g class="wm-card"><rect x="500" y="509" width="169" height="143" stroke="var(--wm-mid)" fill="var(--wm-surface)"/><rect x="508" y="517" width="153" height="94" fill="url(#wm-ascii)"/><g fill='url(#wm-dense)' stroke='var(--wm-bright)'><rect x='532' y='535' width='18' height='62'/><rect x='561' y='531' width='24' height='66'/><rect x='597' y='538' width='36' height='59'/></g><text x="509" y="630" fill="var(--fg)" font-size="12">Stainless Steel</text><text x="653" y="630" fill="var(--wm-bright)" font-size="12" text-anchor="end">↗</text></g>
+<rect x="104" y="687" width="592" height="310" fill="var(--wm-surface)"/>
+<path d="M132 687H669" stroke="var(--wm-dim)"/>
+<text x="132" y="722" font-size="10" fill="var(--muted)">PRODUCTS</text>
+<text x="132" y="759" font-size="26" font-weight="700" fill="var(--fg)">Built for industry.</text>
+<rect x="132" y="782" width="537" height="127" stroke="var(--wm-mid)" fill="url(#wm-ascii)"/>
+<g fill="url(#wm-dense)" stroke="var(--wm-bright)" stroke-width="1"><path d="M175 812H222L234 827H265V872H234L222 888H175L163 872H141V827H163Z"/><circle cx="203" cy="850" r="22" fill="var(--wm-surface)"/><circle cx="372" cy="849" r="44"/><circle cx="372" cy="849" r="24" fill="var(--wm-surface)"/><path d="M478 812H603V833H624V869H603V890H478V869H456V833H478Z"/><rect x="499" y="830" width="83" height="40" fill="var(--wm-surface)"/></g>
+<text x="132" y="934" fill="var(--fg)" font-size="12">Industrial components</text><text x="669" y="934" text-anchor="end" fill="var(--wm-bright)" font-size="12">Catalogue ↗</text>
+</g>
+</g>
+<path class="wm-scan" d="M104 111H696" stroke="var(--fg)" stroke-width="1" opacity="0"/>
+</g>
+<g class="wm-header">
+<rect x="104" y="77" width="592" height="30" fill="var(--bg)"/>
+<text x="120" y="96" fill="var(--fg)" font-size="11" font-weight="700" letter-spacing=".4">WONKANG</text>
+<g fill="var(--wm-bright)" font-size="9"><text x="384" y="96">회사소개</text><text x="441" y="96">제조역량</text><text x="498" y="96">제품소개</text><text x="572" y="96">고객문의</text><text x="659" y="96">KO</text></g>
+<path d="M104 107H696" stroke="var(--wm-dim)" stroke-width=".8"/>
+</g>
+<g class="wm-cursor" fill="var(--fg)" stroke="var(--bg)" stroke-width="1.4"><path d="M182 335v22l5-7 7 10 4-3-7-10 9-1z"/></g>
 </svg></div><div class="project-summary"><h2>원강금속</h2><p>기업 웹사이트 리뉴얼</p><small>웹 기획 / UI·UX / 퍼블리싱</small><a href="wonkang/index.html">프로젝트 자세히 보기 <span aria-hidden="true">↗</span></a></div></div></article>
 <article class="work-project" data-work-scene="1"><div class="project-feature"><div class="motion-graphic motion-circuit">
-<svg xmlns="http://www.w3.org/2000/svg" width="520" height="338" viewBox="0 0 520 338" aria-hidden="true" focusable="false">
-  <g transform="translate(0 15)" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
-    <g class="motion-step" data-step="0">
-      <rect class="motion-draw" pathLength="1" x="132" y="67" width="256" height="151" rx="8"/>
-      <g stroke-opacity=".6"><circle cx="146" cy="81" r="5"/><circle cx="374" cy="81" r="5"/><circle cx="146" cy="204" r="5"/><circle cx="374" cy="204" r="5"/></g>
-    </g>
-    <g class="motion-step" data-step="1">
-      <g class="motion-surface" stroke-opacity=".8"><rect x="202" y="115" width="66" height="66" rx="3"/><rect x="280" y="120" width="38" height="47"/><rect x="350" y="107" width="44" height="42"/><rect x="350" y="157" width="44" height="42"/><rect x="182" y="61" width="151" height="22" rx="2"/></g>
-      <path d="M188 68H327M188 76H327" stroke-width="3" stroke-dasharray="2 5" stroke-opacity=".8"/>
-      <path d="M210 111V105M222 111V105M234 111V105M246 111V105M258 111V105M210 185V191M222 185V191M234 185V191M246 185V191M258 185V191" stroke-opacity=".65"/>
-      <g fill="currentColor" stroke="none" text-anchor="middle"><text x="235" y="145" font-size="10">SoC</text><text x="235" y="158" font-size="7" opacity=".65">BCM2711</text></g>
-    </g>
-    <g class="motion-step" data-step="2" stroke-opacity=".7">
-      <path class="motion-draw" pathLength="1" d="M202 132H176V45H50"/><path class="motion-draw" pathLength="1" d="M202 154H158V252H50"/><path class="motion-draw" pathLength="1" d="M268 135H297V35H470"/><path class="motion-draw" pathLength="1" d="M268 161H331V251H470"/><path class="motion-draw" pathLength="1" d="M318 143H350"/>
-      <circle cx="50" cy="45" r="4"/><circle cx="50" cy="252" r="4"/><circle cx="470" cy="35" r="4"/><circle cx="470" cy="251" r="4"/>
-    </g>
-    <g class="motion-step" data-step="3" fill="currentColor" stroke="none" font-size="9" opacity=".7"><text x="48" y="33">INPUT</text><text x="470" y="23" text-anchor="end">PROCESSING</text><text x="48" y="270">DATA</text><text x="470" y="270" text-anchor="end">OUTPUT</text></g>
-    <g class="motion-signals" fill="currentColor" stroke="none">
-      <circle r="2.8"><animateMotion path="M50 45H176V132H202" dur="1.8s" begin="0s" repeatCount="indefinite"/></circle><circle r="2.8"><animateMotion path="M268 135H297V35H470" dur="2.2s" begin="-.7s" repeatCount="indefinite"/></circle><circle r="2.8"><animateMotion path="M50 252H158V154H202" dur="2s" begin="-.3s" repeatCount="indefinite"/></circle><circle r="2.8"><animateMotion path="M268 161H331V251H470" dur="1.6s" begin="-.8s" repeatCount="indefinite"/></circle>
-    </g>
-  </g>
-  <g font-size="9" font-family="monospace" fill="currentColor" opacity=".55"><text x="50" y="308">HARDWARE / SIGNAL / CONNECTION</text><text x="470" y="308" text-anchor="end">02</text></g>
-</svg></div><div class="project-summary"><h2>Raspberry Pi 4B</h2><p>제품 상세페이지 디자인</p><small>리서치 / 디자인 / 모션 그래픽</small><a href="raspberry/index.html">프로젝트 자세히 보기 <span aria-hidden="true">↗</span></a></div></div></article>
+<canvas class="works-ascii-board" width="1044" height="560" aria-hidden="true"></canvas></div><div class="project-summary"><h2>Raspberry Pi 4B</h2><p>제품 상세페이지 디자인</p><small>리서치 / 디자인 / 모션 그래픽</small><a href="raspberry/index.html">프로젝트 자세히 보기 <span aria-hidden="true">↗</span></a></div></div></article>
 </div>
 <div class="works-controls">
   <div class="works-playback"><button type="button" data-work-action="prev" aria-label="이전 프로젝트">←</button><button type="button" data-work-action="play" aria-label="모션 재생" aria-pressed="false">Play</button><button type="button" data-work-action="next" aria-label="다음 프로젝트">→</button><span class="works-counter" aria-hidden="true">01 / 02</span></div>
-  <div class="works-timeline"><i aria-hidden="true"></i><input type="range" min="0" max="16" step="0.01" value="0" aria-label="모션 재생 위치"></div>
+  <div class="works-timeline"><i aria-hidden="true"></i><input type="range" min="0" max="20" step="0.01" value="0" aria-label="모션 재생 위치"></div>
   
 </div>
 <section class="personal-projects"><h2>Personal Projects</h2></section>

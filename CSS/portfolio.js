@@ -37,21 +37,22 @@ const clamp=n=>Math.max(0,Math.min(1,n));
 const worksSmooth=n=>{const t=clamp(n);return t*t*(3-2*t)};
 const worksPage=document.querySelector('#works');
 const worksStage=worksPage.querySelector('.works-stage');
-const workScenes=[...worksStage.querySelectorAll('[data-work-scene]')].map(article=>{
-  const svg=article.querySelector('svg');
-  return {article,svg,steps:[...svg.querySelectorAll('[data-step]')],cards:[...svg.querySelectorAll('[data-card]')],signals:svg.querySelector('.motion-signals'),pointer:svg.querySelector('.motion-pointer')};
+const workScenes=[...worksStage.querySelectorAll('[data-work-scene]')].map((article,i)=>{
+  const render=i===0?window.PortfolioWorksMotion.website(article.querySelector('svg')):window.PortfolioWorksMotion.circuit(article.querySelector('canvas'));
+  return {article,render};
 });
 const workPlay=worksPage.querySelector('[data-work-action="play"]');
 const workCounter=worksPage.querySelector('.works-counter');
 const workBar=worksPage.querySelector('.works-timeline i');
 const workRange=worksPage.querySelector('.works-timeline input');
-const sceneDuration=8, dissolve=1.25, cycle=sceneDuration*workScenes.length;
+const sceneDurations=[12,8],sceneStarts=[0,12],dissolve=1.25,cycle=20;
+workRange.max=String(cycle);
 const wrap=(n,m)=>((n%m)+m)%m;
 let workTime=0,workTarget=0,workPlaying=false,workFrame=0,workPrevious=0,workRoute=false,workSelected=0;
 let wheelReducedAt=-Infinity,touchY=null,workStarted=false;
 function workPhase(time,index){
-  const local=wrap(time-index*sceneDuration,cycle);
-  if(local<sceneDuration)return {alpha:1-worksSmooth((local-(sceneDuration-dissolve))/dissolve),age:local+dissolve};
+  const local=wrap(time-sceneStarts[index],cycle),duration=sceneDurations[index];
+  if(local<duration)return {alpha:1-worksSmooth((local-(duration-dissolve))/dissolve),age:local+dissolve};
   if(local>=cycle-dissolve){const age=local-(cycle-dissolve);return {alpha:worksSmooth(age/dissolve),age};}
   return {alpha:0,age:0};
 }
@@ -65,31 +66,11 @@ function paintWork(){
     scene.article.style.pointerEvents=shown?'auto':'none';
     scene.article.inert=!shown;
     scene.article.setAttribute('aria-hidden',String(!shown));
-    const stageTimes=[[0,1.6],[1,1.55],[2.3,1.55],[3.85,1.15]];
-    scene.steps.forEach(step=>{
-      const index=Number(step.dataset.step),range=stageTimes[index];
-      const progress=reduced.matches?1:worksSmooth((age-range[0])/range[1]);
-      step.style.opacity=String(progress);
-      step.style.setProperty('--draw-offset',String(1-progress));
-      step.style.transform=reduced.matches?'none':index===3&&i===0?'translate('+(-42*(1-progress))+'px,'+(22*(1-progress))+'px)':'translateY('+((index===0||i===1&&index===2?0:16)*(1-progress))+'px)';
-    });
-    scene.cards.forEach((card,j)=>{
-      const p=reduced.matches?1:worksSmooth((age-2.3-j*.18)/1.15);
-      card.style.opacity=String(p);card.style.transform='translateY('+((1-p)*10)+'px)';
-    });
-    scene.svg.style.setProperty('--guide-opacity',String(i===0&&!reduced.matches?.4*worksSmooth(age/.6)*(1-worksSmooth((age-2.2)/1.3)):0));
-    if(scene.pointer){const tap=!reduced.matches?Math.sin(Math.PI*clamp((age-5.2)/.35))*3:0;scene.pointer.style.transform='translate('+(-tap)+'px,'+(-tap)+'px)';}
-    if(scene.signals){
-      const signalAlpha=reduced.matches?0:worksSmooth((age-4.0)/.65);
-      scene.signals.style.opacity=String(signalAlpha);
-      if(typeof scene.svg.pauseAnimations==='function'){
-        scene.svg.pauseAnimations();
-        if(typeof scene.svg.setCurrentTime==='function')scene.svg.setCurrentTime(Math.max(0,age-4.0));
-      }
-    }
+    // Each renderer receives the exact same age on play, seek, pause and reverse.
+    if(alpha>0)scene.render(age,reduced.matches);
   });
   workCounter.textContent=String(dominant+1).padStart(2,'0')+' / '+String(workScenes.length).padStart(2,'0');
-  const elapsed=reduced.matches?dominant*sceneDuration:wrap(workTime,cycle);
+  const elapsed=reduced.matches?sceneStarts[dominant]:wrap(workTime,cycle);
   workBar.style.transform='scaleX('+(elapsed/cycle)+')';
   workRange.value=String(elapsed);
   workRange.setAttribute('aria-valuetext',elapsed.toFixed(1)+'초 / '+cycle+'초');
@@ -128,7 +109,7 @@ function setWorkPlaying(value){
 function seekWork(delta){
   if(reduced.matches){
     workSelected=wrap(workSelected+(delta>0?1:-1),workScenes.length);
-    workTime=workTarget=workSelected*sceneDuration;paintWork();return;
+    workTime=workTarget=sceneStarts[workSelected];paintWork();return;
   }
   // First wheel starts playback; later wheels respect an explicit Pause.
   if(!workStarted)setWorkPlaying(true);
@@ -173,13 +154,13 @@ function switchWork(direction){
   const current=reduced.matches?workSelected:Number(workCounter.textContent.slice(0,2))-1;
   const next=wrap(current+direction,workScenes.length);
   workSelected=next;
-  if(reduced.matches){workTime=workTarget=next*sceneDuration;paintWork();return;}
+  if(reduced.matches){workTime=workTarget=sceneStarts[next];paintWork();return;}
   // Navigate to the selected scene itself, not to the outgoing scene.
   // Changing projects must not unexpectedly resume paused playback.
   workStarted=true;
   if(workFrame)cancelAnimationFrame(workFrame);
   workFrame=0;workPrevious=0;
-  workTime=workTarget=next*sceneDuration;
+  workTime=workTarget=sceneStarts[next];
   paintWork();updateWorkControls();
   if(workPlaying)queueWork();
 }
@@ -201,6 +182,7 @@ function updateMotion(){
   paintWork();updateWorkControls();
   if(workPlaying)queueWork();
 }
+toggle.addEventListener('click',()=>{if(active==='works')paintWork()});
 window.addEventListener('resize',updateMotion);
 document.addEventListener('visibilitychange',updateMotion);
 if(reduced.addEventListener)reduced.addEventListener('change',updateMotion);
