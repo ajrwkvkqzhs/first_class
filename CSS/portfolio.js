@@ -63,7 +63,8 @@ if(asciiSwitch){
     prefix.textContent=snippets[syntaxIndex][0];
     suffix.textContent=snippets[syntaxIndex][1];
     fitSyntax();
-    for(const part of [prefix,suffix])if(part.animate)part.animate([{opacity:0},{opacity:1}],{duration:180,easing:'ease-out'});
+    // Animate the text swap without overriding the interaction opacity transition.
+    for(const part of [prefix,suffix])if(part.animate)part.animate([{filter:'opacity(0)'},{filter:'opacity(1)'}],{duration:180,easing:'ease-out'});
   }
   window.setInterval(rotateSyntax,2600);
   const ctx=glyphs.getContext('2d');
@@ -176,6 +177,7 @@ if(asciiSwitch){
   }
   function scheduleAscii(){
     target=particles.length&&(hovered||pinned)?1:0;
+    asciiSwitch.dataset.asciiActive=String(Boolean(target));
     if(target)for(const part of [prefix,suffix])for(const animation of part.getAnimations?.()||[])animation.cancel();
     if(reduced.matches){if(frame)cancelAnimationFrame(frame);frame=0;previous=0;progress=target;paint(1000);return}
     if(!frame){previous=0;frame=requestAnimationFrame(animate)}

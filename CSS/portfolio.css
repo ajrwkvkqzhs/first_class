@@ -409,4 +409,6 @@ html{scrollbar-gutter:stable both-edges}
 @media(max-width:700px){.home-page .ascii-prefix{right:calc(100% + 4px)}.home-page .ascii-suffix{left:calc(100% + 4px)}}
 
 /* Hide output syntax while the greeting transforms to ASCII. */
-.home-page .ascii-code{opacity:calc(1 - var(--morph,0))}
+.home-page .ascii-code{opacity:1;transition:opacity 420ms ease-in-out}
+.home-page .ascii-switch[data-ascii-active="true"] .ascii-code{opacity:0}
+@media(prefers-reduced-motion:reduce){.home-page .ascii-code{transition:none}}
