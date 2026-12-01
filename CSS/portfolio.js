@@ -51,7 +51,7 @@ if(asciiSwitch){
     const ws=getComputedStyle(word),gs=getComputedStyle(glyphs);
     const font=ws.fontWeight+' '+ws.fontSize+' '+ws.fontFamily;
     // Use square cells: characters occupy discrete positions, not subpixel coordinates.
-    const step=width<600?5:10;
+    const step=width<600?4:8;
     glyphFont=(step-1)+'px '+gs.fontFamily;
     cellWidth=cellHeight=step;
     lastGlyphTick=-1;
