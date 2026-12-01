@@ -14,8 +14,9 @@
   let pointer={x:W/2,y:H/2},drag=null,game=null,kind=-1,lastKind=-1,inside=false;
   let blend=0,frame=0,last=0,clock=0,color='#ddd';
   let dpr=1,bursts=[];
-  // Keep the game active until the pointer passes half a diameter beyond the idle orb, with a small extra tolerance.
-  const orbRadius=73,exitRadius=orbRadius*2+10;
+  // Entry stays small. During play, measure the exit circle in actual CSS pixels.
+  // Enclose every corner of the displayed game, then add a forgiving 64px buffer.
+  const orbRadius=73,exitPadding=64;
   function resize(){
     dpr=Math.min(devicePixelRatio||1,2);
     canvas.width=W*dpr;canvas.height=H*dpr;
@@ -239,8 +240,9 @@
   function beyondOrb(e){
     const r=canvas.getBoundingClientRect();
     if(!r.width||!r.height)return true;
-    const x=(e.clientX-r.left)*W/r.width-W/2;
-    const y=(e.clientY-r.top)*H/r.height-H/2;
+    const x=e.clientX-r.left-r.width/2;
+    const y=e.clientY-r.top-r.height/2;
+    const exitRadius=Math.hypot(r.width/2,r.height/2)+exitPadding;
     return Math.hypot(x,y)>=exitRadius;
   }
   document.addEventListener('pointermove',e=>{
