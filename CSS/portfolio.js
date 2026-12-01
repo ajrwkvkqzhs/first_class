@@ -55,19 +55,27 @@ if(asciiSwitch){
     glyphFont=(step-1)+'px '+gs.fontFamily;
     cellWidth=cellHeight=step;
     lastGlyphTick=-1;
-    sample.font=font;
-    const metrics=sample.measureText(word.textContent);
-    const ascent=metrics.actualBoundingBoxAscent||parseFloat(ws.fontSize)*.8;
-    const descent=metrics.actualBoundingBoxDescent||0;
-    const columns=Math.ceil(Math.max(metrics.width,wr.width)/cellWidth)+2;
-    const rows=Math.ceil(wr.height/cellHeight)+2,scale=4;
+    const lines=[...word.querySelectorAll('.ascii-line')];
+    if(!lines.length)return;
+    // Sample the same text and line rectangles used by the visible HTML greeting.
+    const columns=Math.ceil(width/cellWidth);
+    const rows=Math.ceil(height/cellHeight),scale=4;
     sampler.width=columns*scale;sampler.height=rows*scale;
     sample.setTransform(scale/cellWidth,0,0,scale/cellHeight,0,0);
     sample.font=font;sample.fillStyle='#fff';sample.textAlign='center';sample.textBaseline='alphabetic';
-    sample.fillText(word.textContent,columns*cellWidth/2,(rows*cellHeight+ascent-descent)/2);
+    for(const line of lines){
+      const box=line.getBoundingClientRect();
+      const metrics=sample.measureText(line.textContent);
+      const ascent=metrics.actualBoundingBoxAscent||parseFloat(ws.fontSize)*.8;
+      const descent=metrics.actualBoundingBoxDescent||0;
+      const fontAscent=metrics.fontBoundingBoxAscent;
+      const fontDescent=metrics.fontBoundingBoxDescent;
+      const baseline=Number.isFinite(fontAscent)&&Number.isFinite(fontDescent)
+        ?(fontAscent-fontDescent)/2:(ascent-descent)/2;
+      sample.fillText(line.textContent,box.left-rect.left+box.width/2,box.top-rect.top+box.height/2+baseline);
+    }
     const data=sample.getImageData(0,0,sampler.width,sampler.height).data;
-    const left=Math.round((wr.left-rect.left+wr.width/2-columns*cellWidth/2)/cellWidth)*cellWidth;
-    const top=Math.round((wr.top-rect.top+wr.height/2-rows*cellHeight/2)/cellHeight)*cellHeight;
+    const left=0,top=0;
     particles=[];
     for(let y=0;y<rows;y++)for(let x=0;x<columns;x++){
       let sum=0;
