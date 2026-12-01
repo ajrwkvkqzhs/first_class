@@ -122,7 +122,10 @@
       g.px=clamp(pointer.x,10,W-10);
       const live=g.enemies.filter(e=>e.alive);
       if(!live.length){g.won=true;return}
-      g.offset+=g.direction*(20+(21-live.length)*2)*dt;
+      // Classic invader pressure: modest early acceleration, rapid final survivors.
+      const progress=(g.enemies.length-live.length)/(g.enemies.length-1);
+      const speed=20+40*progress+120*Math.pow(progress,4);
+      g.offset+=g.direction*speed*dt;
       if(live.some(e=>e.x+g.offset<12||e.x+g.offset>W-12)){
         const low=Math.min(...live.map(e=>e.x)),high=Math.max(...live.map(e=>e.x));
         g.offset=clamp(g.offset,12-low,W-12-high);g.direction*=-1;g.drop+=7;
