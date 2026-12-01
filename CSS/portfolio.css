@@ -452,14 +452,14 @@ html[data-route="works"] .project-summary p{font-size:clamp(13px,2vh,18px);grid-
 html[data-route="works"] .project-summary small{font-size:clamp(11px,1.7vh,14px);grid-column:1}
 html[data-route="works"] .project-summary a{grid-column:2;grid-row:1/4;align-self:end;font-size:clamp(12px,1.9vh,17px);padding:0;border:0;white-space:nowrap}
 html[data-route="works"] .personal-projects{display:none}
-html[data-route="works"] .works-controls{display:grid;grid-template-columns:auto minmax(30px,1fr) auto auto;align-items:center;gap:clamp(10px,2vw,26px);padding:12px 0 max(14px,env(safe-area-inset-bottom));border-top:0;font-size:12px;color:var(--muted)}
+html[data-route="works"] .works-controls{display:grid;grid-template-columns:auto minmax(30px,1fr);align-items:center;gap:clamp(10px,2vw,26px);padding:12px 0 max(14px,env(safe-area-inset-bottom));border-top:0;font-size:12px;color:var(--muted)}
 .works-playback{display:flex;align-items:center;gap:12px;white-space:nowrap}
 .works-playback button{min-height:32px;min-width:28px;color:var(--fg)}
 .works-playback button[data-work-action="play"]{min-width:44px}
 .works-counter{font-family:monospace}
 .works-timeline{height:2px;background:var(--line);overflow:hidden}
 .works-timeline i{display:block;width:100%;height:100%;background:var(--fg);transform:scaleX(0);transform-origin:left}
-.works-hint,.works-lab-link{white-space:nowrap}
+.works-lab-link{white-space:nowrap}
 .works-lab-link{color:var(--fg)}
 @media(max-width:700px){
   html[data-route="works"] .site-header{min-height:96px;padding:12px 0}
@@ -467,8 +467,7 @@ html[data-route="works"] .works-controls{display:grid;grid-template-columns:auto
   html[data-route="works"] .project-summary{gap:3px 8px;grid-template-columns:1fr auto}
   html[data-route="works"] .project-summary h2{font-size:clamp(21px,4vh,34px)}
   html[data-route="works"] .project-summary a{grid-row:2/4;white-space:normal;text-align:right;max-width:120px}
-  html[data-route="works"] .works-controls{grid-template-columns:auto minmax(12px,1fr) auto;gap:10px;padding-top:7px}
-  .works-hint{display:none}
+  html[data-route="works"] .works-controls{grid-template-columns:auto minmax(12px,1fr);gap:10px;padding-top:7px}
 }
 @media(max-height:500px) and (min-width:701px){
   html[data-route="works"] .site-header{min-height:64px}

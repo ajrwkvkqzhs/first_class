@@ -45,7 +45,6 @@ const workPlay=worksPage.querySelector('[data-work-action="play"]');
 const workCounter=worksPage.querySelector('.works-counter');
 const workBar=worksPage.querySelector('.works-timeline i');
 const workRange=worksPage.querySelector('.works-timeline input');
-const workHint=worksPage.querySelector('.works-hint');
 const sceneDuration=8, dissolve=1.25, cycle=sceneDuration*workScenes.length;
 const wrap=(n,m)=>((n%m)+m)%m;
 let workTime=0,workTarget=0,workPlaying=false,workFrame=0,workPrevious=0,workRoute=false,workSelected=0;
@@ -101,7 +100,6 @@ function updateWorkControls(){
   workPlay.setAttribute('aria-pressed',String(workPlaying));
   workPlay.disabled=reduced.matches;
   workRange.disabled=reduced.matches;
-  workHint.textContent=reduced.matches?'Scroll to switch':workPlaying||workStarted?'Scroll to seek':'Scroll to play';
 }
 function tickWork(now){
   workFrame=0;
