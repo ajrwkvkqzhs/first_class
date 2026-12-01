@@ -272,3 +272,7 @@ main{flex:1;min-width:0}
 @media(max-height:650px) and (min-width:701px){
   .home-page .ascii-word{font-size:min(clamp(46px,10.5vw,150px),12vh)}
 }
+
+/* About portrait: keep the supplied photo's native proportions. */
+.portrait:has(img){aspect-ratio:340/414;overflow:hidden;background:transparent}
+.portrait img{display:block;width:100%;height:100%;object-fit:contain}
