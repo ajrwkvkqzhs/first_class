@@ -1,15 +1,15 @@
-name: Deploy first_class to Cloudflare Pages
+name: Deploy code hero preview to Cloudflare Pages
 
 on:
   push:
-    branches: [main]
+    branches: [preview-code-hero]
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: first-class-site-production
+  group: first-class-site-preview-code-hero
   cancel-in-progress: false
 
 jobs:
@@ -84,9 +84,9 @@ jobs:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           # Account ID is not a credential. The optional secret can override this verified account.
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID || 'd5dcc5d0f654084ebc2e8de29ad64b8f' }}
-          command: pages deploy deploy --project-name=first-class-site --branch=main
+          command: pages deploy deploy --project-name=first-class-site --branch=preview-code-hero
 
       - name: Deployment address
         run: |
-          echo "https://first-class-site.pages.dev/" >> "$GITHUB_STEP_SUMMARY"
-          echo "https://first-class-site.pages.dev/wonkang/" >> "$GITHUB_STEP_SUMMARY"
+          echo "https://preview-code-hero.first-class-site.pages.dev/" >> "$GITHUB_STEP_SUMMARY"
+          echo "https://preview-code-hero.first-class-site.pages.dev/wonkang/" >> "$GITHUB_STEP_SUMMARY"
