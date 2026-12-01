@@ -27,7 +27,7 @@ window.addEventListener('scroll',schedule,{passive:true});window.addEventListene
 theme(chosen || 'dark');
 route(true);
 
-// HOME: fixed-grid ASCII density field, confined to the sampled text silhouette.
+// HOME: sample the text silhouette, then repel individual ASCII characters from the pointer.
 const asciiSwitch=document.querySelector('.ascii-switch');
 if(asciiSwitch){
   const word=asciiSwitch.querySelector('.ascii-word');
@@ -35,12 +35,11 @@ if(asciiSwitch){
   const ctx=glyphs.getContext('2d');
   const sampler=document.createElement('canvas');
   const sample=sampler.getContext('2d',{willReadFrequently:true});
-  // Ordered by approximate ink coverage; variation stays within each density band.
-  const bands=['.','.:','-+:','+*=','x+*','oX0','#%&','@%#'];
+  const symbols='.:+*#%@0369';
   const pointer={x:-9999,y:-9999};
   let particles=[],width=0,height=0,dpr=1,cellWidth=1,cellHeight=1,glyphFont='';
   let progress=0,target=0,frame=0,previous=0,hovered=false,pinned=false;
-  let lastGlyphTick=-1;
+  let lastPointerMove=-Infinity,lastGlyphTick=-1;
   const seed=(x,y)=>{const n=Math.sin(x*127.1+y*311.7)*43758.5453;return n-Math.floor(n)};
   function buildMask(){
     if(!ctx||!sample)return;
@@ -76,7 +75,8 @@ if(asciiSwitch){
       const coverage=sum/(scale*scale*255);
       if(coverage<.14)continue;
       const bx=left+(x+.5)*cellWidth,by=top+(y+.5)*cellHeight;
-      particles.push({bx,by,coverage,field:0,noise:seed(x,y),delay:seed(x+3,y+7)*.28,variant:seed(x+1,y+1)});
+      const index=Math.min(symbols.length-1,Math.round(coverage*(symbols.length-1)));
+      particles.push({bx,by,x:bx,y:by,vx:0,vy:0,char:symbols[index],angle:seed(x+1,y+1)*Math.PI*2});
     }
     paint(0);
   }
@@ -86,37 +86,47 @@ if(asciiSwitch){
     ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,width,height);
     ctx.fillStyle=getComputedStyle(glyphs).color;
     ctx.font=glyphFont;ctx.textAlign='center';ctx.textBaseline='middle';
-    const attract=root.dataset.theme==='light';
-    const radius=Math.max(44,Math.min(145,width*.14));
-    const tick=Math.floor(performance.now()/70);
+    // Reference-inspired impulse field: motion is integrated in grid units and rendered in whole cells.
+    const radius=cellWidth*5;
+    const now=performance.now();
+    const movingPointer=hovered&&now-lastPointerMove<50;
+    const tick=Math.floor(now/50);
     const shuffle=hovered&&!reduced.matches&&tick!==lastGlyphTick;
     if(shuffle)lastGlyphTick=tick;
-    const ease=reduced.matches?1:1-Math.exp(-Math.max(0,dt)/72);
+    const steps=dt>0?Math.max(1,Math.ceil(dt/16.667)):0;
+    const h=steps?dt/steps/16.667:0;
     let unsettled=false;
     for(const p of particles){
-      // Each cell retains its original coordinates, size and silhouette coverage.
-      const d=Math.hypot(p.bx-pointer.x,p.by-pointer.y);
-      const t=hovered&&!reduced.matches?clamp(1-d/radius):0;
-      const targetField=t*t*(3-2*t)*(attract?1:-1);
-      p.field+=(targetField-p.field)*ease;
-      if(Math.abs(p.field-targetField)>.005)unsettled=true;
-      else p.field=targetField;
-      if(shuffle)p.variant=Math.random();
-      if(progress<=p.delay)continue;
-      const baseline=.36+.22*p.coverage+.12*(p.noise-.5);
-      // Light increases ink coverage; dark changes to sparse glyphs without displacement.
-      const density=clamp(baseline+(p.field>0?.48:.46)*p.field);
-      const band=bands[Math.min(bands.length-1,Math.floor(density*bands.length))];
-      const char=band[Math.min(band.length-1,Math.floor(p.variant*band.length))];
-      const reveal=clamp((progress-p.delay)/.30);
-      ctx.globalAlpha=reveal*(.48+.52*p.coverage)*(p.field<0?1+.35*p.field:1);
-      ctx.fillText(char,p.bx,p.by);
+      if(shuffle)p.char=symbols[Math.floor(Math.random()*symbols.length)];
+      if(reduced.matches){p.x=p.bx;p.y=p.by;p.vx=p.vy=0;}
+      else for(let s=0;s<steps;s++){
+        let ax=(p.bx-p.x)*.028,ay=(p.by-p.y)*.028;
+        if(movingPointer){
+          const dx=p.x-pointer.x,dy=p.y-pointer.y,d=Math.hypot(dx,dy);
+          if(d<radius){
+            const impulse=cellWidth*26*(1-d/radius)**2;
+            ax+=impulse*(d>.01?dx/d:Math.cos(p.angle));
+            ay+=impulse*(d>.01?dy/d:Math.sin(p.angle));
+          }
+        }
+        const damping=Math.pow(.52,h);
+        p.vx=(p.vx+ax*h)*damping;p.vy=(p.vy+ay*h)*damping;
+        p.x+=p.vx*h;p.y+=p.vy*h;
+      }
+      if(Math.hypot(p.x-p.bx,p.y-p.by)>.08||Math.hypot(p.vx,p.vy)>.08)unsettled=true;
+      else{p.x=p.bx;p.y=p.by;p.vx=p.vy=0;}
+      if(progress>0){
+        ctx.globalAlpha=1;
+        const gx=p.bx+Math.round((p.x-p.bx)/cellWidth)*cellWidth;
+        const gy=p.by+Math.round((p.y-p.by)/cellHeight)*cellHeight;
+        ctx.fillText(p.char,gx,gy);
+      }
     }
     ctx.globalAlpha=1;return unsettled;
   }
   function animate(now){
     const dt=previous?Math.min(40,now-previous):16;previous=now;
-    progress+=(target-progress)*Math.min(1,dt/105);
+    progress+=(target-progress)*Math.min(1,dt/42);
     if(Math.abs(target-progress)<.008)progress=target;
     const moving=paint(dt);
     if(progress!==target||moving||(hovered&&!reduced.matches)){frame=requestAnimationFrame(animate)}
@@ -130,9 +140,10 @@ if(asciiSwitch){
   function locate(event){
     const box=asciiSwitch.getBoundingClientRect();
     pointer.x=event.clientX-box.left;pointer.y=event.clientY-box.top;
+    lastPointerMove=performance.now();
   }
   function reset(){
-    hovered=false;pinned=false;pointer.x=pointer.y=-9999;
+    hovered=false;pinned=false;pointer.x=pointer.y=-9999;lastPointerMove=-Infinity;
     asciiSwitch.setAttribute('aria-pressed','false');scheduleAscii();
   }
   function rebuild(){buildMask();scheduleAscii()}
