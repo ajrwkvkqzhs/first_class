@@ -35,10 +35,11 @@ if(asciiSwitch){
   const ctx=glyphs.getContext('2d');
   const sampler=document.createElement('canvas');
   const sample=sampler.getContext('2d',{willReadFrequently:true});
-  const symbols='.:+-=*#%@';
+  const symbols='.:+*#%@0369';
   const pointer={x:-9999,y:-9999};
   let particles=[],width=0,height=0,dpr=1,cellWidth=1,cellHeight=1,glyphFont='';
   let progress=0,target=0,frame=0,previous=0,hovered=false,pinned=false;
+  let lastPointerMove=-Infinity,lastGlyphTick=-1;
   const seed=(x,y)=>{const n=Math.sin(x*127.1+y*311.7)*43758.5453;return n-Math.floor(n)};
   function buildMask(){
     if(!ctx||!sample)return;
@@ -49,10 +50,11 @@ if(asciiSwitch){
     glyphs.width=Math.round(width*dpr);glyphs.height=Math.round(height*dpr);
     const ws=getComputedStyle(word),gs=getComputedStyle(glyphs);
     const font=ws.fontWeight+' '+ws.fontSize+' '+ws.fontFamily;
-    glyphFont=gs.fontSize+' '+gs.fontFamily;
-    sample.font=glyphFont;
-    cellWidth=sample.measureText('M').width;
-    cellHeight=parseFloat(gs.lineHeight)||parseFloat(gs.fontSize)*1.05;
+    // Use square cells: characters occupy discrete positions, not subpixel coordinates.
+    const step=width<600?5:10;
+    glyphFont=(step-1)+'px '+gs.fontFamily;
+    cellWidth=cellHeight=step;
+    lastGlyphTick=-1;
     sample.font=font;
     const metrics=sample.measureText(word.textContent);
     const ascent=metrics.actualBoundingBoxAscent||parseFloat(ws.fontSize)*.8;
@@ -64,8 +66,8 @@ if(asciiSwitch){
     sample.font=font;sample.fillStyle='#fff';sample.textAlign='center';sample.textBaseline='alphabetic';
     sample.fillText(word.textContent,columns*cellWidth/2,(rows*cellHeight+ascent-descent)/2);
     const data=sample.getImageData(0,0,sampler.width,sampler.height).data;
-    const left=wr.left-rect.left+wr.width/2-columns*cellWidth/2;
-    const top=wr.top-rect.top+wr.height/2-rows*cellHeight/2;
+    const left=Math.round((wr.left-rect.left+wr.width/2-columns*cellWidth/2)/cellWidth)*cellWidth;
+    const top=Math.round((wr.top-rect.top+wr.height/2-rows*cellHeight/2)/cellHeight)*cellHeight;
     particles=[];
     for(let y=0;y<rows;y++)for(let x=0;x<columns;x++){
       let sum=0;
@@ -85,12 +87,18 @@ if(asciiSwitch){
     ctx.fillStyle=getComputedStyle(glyphs).color;
     ctx.font=glyphFont;ctx.textAlign='center';ctx.textBaseline='middle';
     const radius=Math.max(38,Math.min(105,width*.105));
-    const strength=radius*.72;
+    const strength=radius*.95;
+    const now=performance.now();
+    const movingPointer=hovered&&now-lastPointerMove<85;
+    const tick=Math.floor(now/50);
+    const shuffle=hovered&&!reduced.matches&&tick!==lastGlyphTick;
+    if(shuffle)lastGlyphTick=tick;
     const ease=reduced.matches?1:1-Math.exp(-Math.max(dt,1)/82);
     let unsettled=false;
     for(const p of particles){
       let tx=p.bx,ty=p.by;
-      if(hovered&&!reduced.matches){
+      if(shuffle)p.char=symbols[Math.floor(Math.random()*symbols.length)];
+      if(movingPointer&&!reduced.matches){
         const dx=p.bx-pointer.x,dy=p.by-pointer.y,d=Math.hypot(dx,dy);
         if(d<radius){
           const force=strength*Math.pow(1-d/radius,1.45);
@@ -103,7 +111,9 @@ if(asciiSwitch){
       else{p.x=tx;p.y=ty}
       if(progress>p.delay){
         ctx.globalAlpha=Math.min(1,(progress-p.delay)/.24);
-        ctx.fillText(p.char,p.x,p.y);
+        const gx=p.bx+Math.round((p.x-p.bx)/cellWidth)*cellWidth;
+        const gy=p.by+Math.round((p.y-p.by)/cellHeight)*cellHeight;
+        ctx.fillText(p.char,gx,gy);
       }
     }
     ctx.globalAlpha=1;return unsettled;
@@ -113,7 +123,7 @@ if(asciiSwitch){
     progress+=(target-progress)*Math.min(1,dt/105);
     if(Math.abs(target-progress)<.008)progress=target;
     const moving=paint(dt);
-    if(progress!==target||moving){frame=requestAnimationFrame(animate)}
+    if(progress!==target||moving||(hovered&&!reduced.matches)){frame=requestAnimationFrame(animate)}
     else{frame=0;previous=0}
   }
   function scheduleAscii(){
@@ -124,9 +134,10 @@ if(asciiSwitch){
   function locate(event){
     const box=asciiSwitch.getBoundingClientRect();
     pointer.x=event.clientX-box.left;pointer.y=event.clientY-box.top;
+    lastPointerMove=performance.now();
   }
   function reset(){
-    hovered=false;pinned=false;pointer.x=pointer.y=-9999;
+    hovered=false;pinned=false;pointer.x=pointer.y=-9999;lastPointerMove=-Infinity;
     asciiSwitch.setAttribute('aria-pressed','false');scheduleAscii();
   }
   function rebuild(){buildMask();scheduleAscii()}
