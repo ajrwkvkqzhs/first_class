@@ -415,6 +415,6 @@ html{scrollbar-gutter:stable both-edges}
 
 /* Hidden arcade: an unobtrusive ASCII object beneath the profile, not a card. */
 .about-page .profile{align-content:start;row-gap:clamp(10px,2vh,22px)}
-.about-egg{grid-column:1/-1;display:flex;justify-content:center;align-items:center;min-width:0}
+.about-egg{grid-column:1/-1;display:flex;justify-content:flex-start;align-items:center;min-width:0;margin-top:clamp(6px,1.4vh,14px)}
 .ascii-arcade{display:block;width:min(100%,240px);height:auto;max-height:clamp(108px,21vh,160px);aspect-ratio:3/2;touch-action:pan-y;user-select:none}
-@media(max-width:700px){.about-egg{justify-content:center}.ascii-arcade{max-height:128px}}
+@media(max-width:700px){.about-egg{justify-content:flex-start;margin-top:6px}.ascii-arcade{max-height:128px}}
