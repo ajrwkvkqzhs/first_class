@@ -13,6 +13,20 @@ toggle.addEventListener('click',()=>{chosen=root.dataset.theme==='dark'?'light':
 let active='';
 function route(initial=false){const hash=location.hash.slice(1);if(hash==='content')return;const id=known.has(hash)?hash:'home';if(id===active&&!initial)return;active=id;root.dataset.route=id;for(const p of pages)p.hidden=p.dataset.page!==id;for(const a of nav){if(a.dataset.nav===id)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}document.title=(id==='home'?'Make — Portfolio':id.charAt(0).toUpperCase()+id.slice(1)+' — Make');if(!initial){window.scrollTo({top:0,behavior:'instant'});document.querySelector('[data-page="'+id+'"] h1').focus({preventScroll:true})}requestAnimationFrame(updateMotion)}
 window.addEventListener('hashchange',()=>route());
+// Global GNB navigation follows the visible menu order, with wraparound.
+document.addEventListener('keydown',event=>{
+  if(event.defaultPrevented||event.isComposing||event.ctrlKey||event.metaKey||event.altKey||event.shiftKey)return;
+  if(event.key!=='ArrowLeft'&&event.key!=='ArrowRight')return;
+  if(event.target instanceof Element&&(event.target.isContentEditable||event.target.closest('input,textarea,select,[role="slider"],[role="textbox"]')))return;
+  const routes=nav.map(link=>link.dataset.nav).filter(id=>known.has(id));
+  const index=routes.indexOf(active);
+  if(index<0||routes.length<2)return;
+  event.preventDefault();
+  if(event.repeat)return;
+  const direction=event.key==='ArrowRight'?1:-1;
+  location.hash=routes[(index+direction+routes.length)%routes.length];
+});
+
 for(const a of document.querySelectorAll('a[href^="#"]')){a.addEventListener('click',e=>{if(a.hash===location.hash&&known.has(a.hash.slice(1))){e.preventDefault();window.scrollTo({top:0,behavior:reduced.matches?'auto':'smooth'})}})}
 const entries=[...document.querySelectorAll('.entry')];
 const filters=[...document.querySelectorAll('[data-filter]')];
@@ -143,8 +157,8 @@ worksStage.addEventListener('touchmove',event=>{
 for(const name of ['touchend','touchcancel'])worksStage.addEventListener(name,()=>{touchY=null;});
 worksPage.addEventListener('keydown',event=>{
   if(event.target.closest('a,button,input')||event.ctrlKey||event.metaKey||event.altKey)return;
-  if(['ArrowDown','PageDown','ArrowRight','ArrowUp','PageUp','ArrowLeft'].includes(event.key)){
-    event.preventDefault();seekWork(['ArrowDown','PageDown','ArrowRight'].includes(event.key)?.55:-.55);
+  if(['ArrowDown','PageDown','ArrowUp','PageUp'].includes(event.key)){
+    event.preventDefault();seekWork(['ArrowDown','PageDown'].includes(event.key)?.55:-.55);
   }else if(event.code==='Space'&&!reduced.matches){event.preventDefault();setWorkPlaying(!workPlaying);}
 });
 workPlay.addEventListener('click',()=>setWorkPlaying(!workPlaying));
