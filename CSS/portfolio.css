@@ -112,3 +112,20 @@ main{flex:1;min-width:0}
 .ascii-glyphs{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none;display:block;opacity:var(--morph,0);font-family:'Roboto Mono','Courier New',monospace;font-size:clamp(4px,.66vw,9px);line-height:1.05;letter-spacing:0;font-variant-ligatures:none;white-space:pre;overflow-wrap:normal;word-break:normal;text-align:left}
 .ascii-switch:focus-visible{outline-offset:-4px}
 @media(max-width:700px){.ascii-word{font-size:clamp(30px,11.5vw,82px)}}
+
+/* HOME only: remove the visible subtitle and keep the project index compact. */
+.home-accessible-title{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.home-page .home-hero{padding-bottom:32px;gap:0}
+.home-page .selected-works{padding-top:18px}
+.home-page .selected-works h2{font-size:17px;margin-bottom:6px}
+.home-page .selected-link{font-size:21px;padding:17px 0;gap:12px}
+.home-page .selected-link span{font-size:23px}
+.site-shell:has(.home-page:not([hidden])) .site-footer{margin-top:24px;padding:20px 0 14px;font-size:14px}
+.site-shell:has(.home-page:not([hidden])) .site-footer span{font-size:12px}
+@media(max-width:700px){
+  .home-page .home-hero{padding-bottom:20px}
+  .home-page .selected-works{padding-top:14px}
+  .home-page .selected-works h2{font-size:15px}
+  .home-page .selected-link{font-size:17px;padding:14px 0}
+  .home-page .selected-link span{font-size:20px}
+}
