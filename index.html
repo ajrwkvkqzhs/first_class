@@ -7,7 +7,7 @@
 <title>CKH. — Portfolio</title>
 <script>try{const t=localStorage.getItem('ckh-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="stylesheet" href="font/default/css/pretendardvariable.css">
-<link rel="stylesheet" href="CSS/portfolio.css?v=7">
+<link rel="stylesheet" href="CSS/portfolio.css?v=8">
 <script src="CSS/portfolio.js?v=5" defer></script>
 </head>
 <body>
@@ -20,9 +20,19 @@
 <main id="content" tabindex="-1">
 <section class="page home-page" id="home" data-page="home">
 <div class="home-hero"><div class="ascii-art"><button type="button" class="ascii-switch" aria-label="Hello Wolrd! ASCII 그래픽 전환" aria-pressed="false"><span class="ascii-word" aria-hidden="true">Hello Wolrd!</span><canvas class="ascii-glyphs" aria-hidden="true"></canvas></button></div><h1 class="home-accessible-title" tabindex="-1">Home — CKH. Portfolio</h1></div>
-<section class="selected-works" aria-labelledby="selected-title"><h2 id="selected-title">Selected Works</h2>
-<a class="selected-link" href="wonkang/index.html" target="_blank" rel="noopener noreferrer"><strong>01&nbsp; 원강금속 웹사이트 리뉴얼</strong><span aria-hidden="true">↗</span></a>
-<a class="selected-link" href="raspberry/index.html" target="_blank" rel="noopener noreferrer"><strong>02&nbsp; Raspberry Pi 4B</strong><span aria-hidden="true">↗</span></a></section>
+<div class="home-index">
+<section class="selected-works home-index-group" aria-labelledby="selected-title">
+<h2 id="selected-title">WORKS : 작업물 모음</h2>
+<ul class="home-index-links">
+<li><a class="selected-link" href="wonkang/index.html" target="_blank" rel="noopener noreferrer">원강금속 웹사이트 리뉴얼 <span aria-hidden="true">↗</span></a></li>
+<li><a class="selected-link" href="raspberry/index.html" target="_blank" rel="noopener noreferrer">Raspberry Pi 4B <span aria-hidden="true">↗</span></a></li>
+</ul>
+</section>
+<section class="home-index-group" aria-labelledby="home-lab-title">
+<h2 id="home-lab-title">LAB : 탐구 기록</h2>
+<ul class="home-index-links"><li><a href="#lab">연구 및 학습 기록</a></li></ul>
+</section>
+</div>
 </section>
 <section class="page about-page" id="about" data-page="about" hidden>
 <div class="page-heading"><h1 tabindex="-1">About.</h1><p>자신을 소개하는 한 줄 문구.</p></div>
