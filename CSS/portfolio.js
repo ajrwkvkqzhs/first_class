@@ -11,32 +11,161 @@ try{const saved=localStorage.getItem('ckh-theme');if(saved==='dark'||saved==='li
 function theme(value){root.dataset.theme=value;toggle.setAttribute('aria-label',value==='dark'?'밝은 테마로 전환':'어두운 테마로 전환');toggle.setAttribute('aria-pressed',String(value==='dark'))}
 toggle.addEventListener('click',()=>{chosen=root.dataset.theme==='dark'?'light':'dark';theme(chosen);try{localStorage.setItem('ckh-theme',chosen)}catch(e){}});
 let active='';
-function route(initial=false){const hash=location.hash.slice(1);if(hash==='content')return;const id=known.has(hash)?hash:'home';if(id===active&&!initial)return;active=id;for(const p of pages)p.hidden=p.dataset.page!==id;for(const a of nav){if(a.dataset.nav===id)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}document.title=(id==='home'?'Make — Portfolio':id.charAt(0).toUpperCase()+id.slice(1)+' — Make');if(!initial){window.scrollTo({top:0,behavior:'instant'});document.querySelector('[data-page="'+id+'"] h1').focus({preventScroll:true})}requestAnimationFrame(updateMotion)}
+function route(initial=false){const hash=location.hash.slice(1);if(hash==='content')return;const id=known.has(hash)?hash:'home';if(id===active&&!initial)return;active=id;root.dataset.route=id;for(const p of pages)p.hidden=p.dataset.page!==id;for(const a of nav){if(a.dataset.nav===id)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}document.title=(id==='home'?'Make — Portfolio':id.charAt(0).toUpperCase()+id.slice(1)+' — Make');if(!initial){window.scrollTo({top:0,behavior:'instant'});document.querySelector('[data-page="'+id+'"] h1').focus({preventScroll:true})}requestAnimationFrame(updateMotion)}
 window.addEventListener('hashchange',()=>route());
 for(const a of document.querySelectorAll('a[href^="#"]')){a.addEventListener('click',e=>{if(a.hash===location.hash&&known.has(a.hash.slice(1))){e.preventDefault();window.scrollTo({top:0,behavior:reduced.matches?'auto':'smooth'})}})}
 const entries=[...document.querySelectorAll('.entry')];
 const filters=[...document.querySelectorAll('[data-filter]')];
 function filter(category){let count=0;for(const entry of entries){entry.hidden=category!=='all'&&entry.dataset.category!==category;if(!entry.hidden)count++;else entry.open=false}for(const button of filters){if(button.hasAttribute('aria-pressed'))button.setAttribute('aria-pressed',String(button.dataset.filter===category))}document.querySelector('.empty-state').hidden=count!==0}
 for(const button of filters)button.addEventListener('click',()=>filter(button.dataset.filter));
-// Works: play the storyboard autonomously whenever its SVG is on screen.
-let queued=false;
+// Works — wheel/touch/keyboard input starts or scrubs a continuously looping two-scene timeline.
 const clamp=n=>Math.max(0,Math.min(1,n));
-function updateMotion(){
-  queued=false;
-  const vh=window.innerHeight;
-  for(const graphic of document.querySelectorAll('.motion-graphic')){
-    const svg=graphic.querySelector('svg');
-    const box=svg.getBoundingClientRect();
-    const visible=active==='works'&&box.height>0&&Math.min(box.bottom,vh)-Math.max(box.top,0)>=Math.min(box.height,vh)*.15;
-    const live=visible&&!reduced.matches&&!document.hidden;
-    graphic.classList.toggle('is-motion-live',live);
-    if(graphic.classList.contains('motion-circuit')&&typeof svg.pauseAnimations==='function'){
-      if(live)svg.unpauseAnimations();else svg.pauseAnimations();
-    }
-  }
+const worksSmooth=n=>{const t=clamp(n);return t*t*(3-2*t)};
+const worksPage=document.querySelector('#works');
+const worksStage=worksPage.querySelector('.works-stage');
+const workScenes=[...worksStage.querySelectorAll('[data-work-scene]')].map(article=>{
+  const svg=article.querySelector('svg');
+  return {article,svg,steps:[...svg.querySelectorAll('[data-step]')],cards:[...svg.querySelectorAll('[data-card]')],signals:svg.querySelector('.motion-signals'),pointer:svg.querySelector('.motion-pointer')};
+});
+const workPlay=worksPage.querySelector('[data-work-action="play"]');
+const workCounter=worksPage.querySelector('.works-counter');
+const workBar=worksPage.querySelector('.works-timeline i');
+const workHint=worksPage.querySelector('.works-hint');
+const sceneDuration=8, dissolve=1.25, cycle=sceneDuration*workScenes.length;
+const wrap=(n,m)=>((n%m)+m)%m;
+let workTime=0,workTarget=0,workPlaying=false,workFrame=0,workPrevious=0,workRoute=false,workSelected=0;
+let wheelReducedAt=-Infinity,touchY=null;
+function workPhase(time,index){
+  const local=wrap(time-index*sceneDuration,cycle);
+  if(local<sceneDuration)return {alpha:1-worksSmooth((local-(sceneDuration-dissolve))/dissolve),age:local+dissolve};
+  if(local>=cycle-dissolve){const age=local-(cycle-dissolve);return {alpha:worksSmooth(age/dissolve),age};}
+  return {alpha:0,age:0};
 }
-function schedule(){if(!queued){queued=true;requestAnimationFrame(updateMotion)}}
-window.addEventListener('scroll',schedule,{passive:true});window.addEventListener('resize',schedule);document.addEventListener('visibilitychange',schedule);if(reduced.addEventListener)reduced.addEventListener('change',schedule);
+function paintWork(){
+  let dominant=0,best=-1;
+  const states=workScenes.map((scene,i)=>reduced.matches?{alpha:i===workSelected?1:0,age:9}:workPhase(workTime,i));
+  states.forEach((state,i)=>{if(state.alpha>best){dominant=i;best=state.alpha}});
+  workScenes.forEach((scene,i)=>{
+    const {alpha,age}=states[i], shown=i===dominant;
+    scene.article.style.opacity=String(alpha);
+    scene.article.style.pointerEvents=shown?'auto':'none';
+    scene.article.inert=!shown;
+    scene.article.setAttribute('aria-hidden',String(!shown));
+    const stageTimes=[[0,1.6],[1,1.55],[2.3,1.55],[3.85,1.15]];
+    scene.steps.forEach(step=>{
+      const index=Number(step.dataset.step),range=stageTimes[index];
+      const progress=reduced.matches?1:worksSmooth((age-range[0])/range[1]);
+      step.style.opacity=String(progress);
+      step.style.setProperty('--draw-offset',String(1-progress));
+      step.style.transform=reduced.matches?'none':index===3&&i===0?'translate('+(-42*(1-progress))+'px,'+(22*(1-progress))+'px)':'translateY('+((index===0||i===1&&index===2?0:16)*(1-progress))+'px)';
+    });
+    scene.cards.forEach((card,j)=>{
+      const p=reduced.matches?1:worksSmooth((age-2.3-j*.18)/1.15);
+      card.style.opacity=String(p);card.style.transform='translateY('+((1-p)*10)+'px)';
+    });
+    scene.svg.style.setProperty('--guide-opacity',String(i===0&&!reduced.matches?.4*worksSmooth(age/.6)*(1-worksSmooth((age-2.2)/1.3)):0));
+    if(scene.pointer){const tap=!reduced.matches?Math.sin(Math.PI*clamp((age-5.2)/.35))*3:0;scene.pointer.style.transform='translate('+(-tap)+'px,'+(-tap)+'px)';}
+    if(scene.signals){
+      const signalAlpha=reduced.matches?0:worksSmooth((age-4.0)/.65);
+      scene.signals.style.opacity=String(signalAlpha);
+      if(typeof scene.svg.pauseAnimations==='function'){
+        scene.svg.pauseAnimations();
+        if(typeof scene.svg.setCurrentTime==='function')scene.svg.setCurrentTime(Math.max(0,age-4.0));
+      }
+    }
+  });
+  workCounter.textContent=String(dominant+1).padStart(2,'0')+' / '+String(workScenes.length).padStart(2,'0');
+  workBar.style.transform='scaleX('+((reduced.matches?dominant:wrap(workTime,cycle)/sceneDuration)/workScenes.length)+')';
+}
+function updateWorkControls(){
+  workPlay.textContent=workPlaying?'Pause':'Play';
+  workPlay.setAttribute('aria-label',workPlaying?'모션 일시 정지':'모션 재생');
+  workPlay.setAttribute('aria-pressed',String(workPlaying));
+  workPlay.disabled=reduced.matches;
+  workHint.textContent=reduced.matches?'Scroll to switch':workPlaying?'Scroll to seek':'Scroll to play';
+}
+function tickWork(now){
+  workFrame=0;
+  if(active!=='works'||document.hidden||reduced.matches){workPrevious=0;return;}
+  const dt=workPrevious?Math.min(.05,(now-workPrevious)/1000):0;
+  workPrevious=now;
+  if(workPlaying)workTarget+=dt;
+  const diff=workTarget-workTime;
+  workTime+=Math.abs(diff)<.0005?diff:diff*(1-Math.exp(-dt*13));
+  paintWork();
+  if(workPlaying||Math.abs(workTarget-workTime)>.001)workFrame=requestAnimationFrame(tickWork);
+  else workPrevious=0;
+}
+function queueWork(){if(!workFrame&&active==='works'&&!document.hidden&&!reduced.matches){workPrevious=0;workFrame=requestAnimationFrame(tickWork);}}
+function setWorkPlaying(value){
+  workPlaying=value&&!reduced.matches;
+  updateWorkControls();
+  if(workPlaying)queueWork();
+}
+function seekWork(delta){
+  if(reduced.matches){
+    workSelected=wrap(workSelected+(delta>0?1:-1),workScenes.length);
+    workTime=workTarget=workSelected*sceneDuration;paintWork();return;
+  }
+  if(!workPlaying)setWorkPlaying(true);
+  // Bound the accumulated seek so a fast wheel never skips the entire dissolve.
+  workTarget=workTime+Math.max(-1.4,Math.min(1.4,workTarget-workTime+delta));
+  queueWork();
+}
+worksPage.addEventListener('wheel',event=>{
+  if(active!=='works'||event.ctrlKey||Math.abs(event.deltaY)<Math.abs(event.deltaX)||!event.deltaY)return;
+  event.preventDefault();
+  if(reduced.matches){
+    const now=performance.now();if(now-wheelReducedAt<350)return;wheelReducedAt=now;
+  }
+  const pixels=event.deltaY*(event.deltaMode===1?16:event.deltaMode===2?window.innerHeight:1);
+  seekWork(Math.max(-.65,Math.min(.65,pixels/460)));
+},{passive:false});
+worksStage.addEventListener('touchstart',event=>{touchY=event.touches.length===1?event.touches[0].clientY:null;},{passive:true});
+worksStage.addEventListener('touchmove',event=>{
+  if(touchY===null||event.touches.length!==1)return;
+  const y=event.touches[0].clientY,delta=touchY-y;
+  if(reduced.matches&&Math.abs(delta)<45)return;
+  if(Math.abs(delta)>2){if(event.cancelable)event.preventDefault();seekWork(Math.max(-.65,Math.min(.65,delta/200)));touchY=y;}
+},{passive:false});
+for(const name of ['touchend','touchcancel'])worksStage.addEventListener(name,()=>{touchY=null;});
+worksPage.addEventListener('keydown',event=>{
+  if(event.target.closest('a,button')||event.ctrlKey||event.metaKey||event.altKey)return;
+  if(['ArrowDown','PageDown','ArrowRight','ArrowUp','PageUp','ArrowLeft'].includes(event.key)){
+    event.preventDefault();seekWork(['ArrowDown','PageDown','ArrowRight'].includes(event.key)?.55:-.55);
+  }else if(event.code==='Space'&&!reduced.matches){event.preventDefault();setWorkPlaying(!workPlaying);}
+});
+workPlay.addEventListener('click',()=>setWorkPlaying(!workPlaying));
+function switchWork(direction){
+  const current=reduced.matches?workSelected:Number(workCounter.textContent.slice(0,2))-1;
+  const next=wrap(current+direction,workScenes.length);
+  workSelected=next;
+  if(reduced.matches){workTime=workTarget=next*sceneDuration;paintWork();return;}
+  // Explicit scene navigation starts just before the desired crossfade.
+  workTime=workTarget=next*sceneDuration-dissolve-.02;
+  paintWork();setWorkPlaying(true);
+}
+worksPage.querySelector('[data-work-action="prev"]').addEventListener('click',()=>switchWork(-1));
+worksPage.querySelector('[data-work-action="next"]').addEventListener('click',()=>switchWork(1));
+function updateMotion(){
+  const entered=active==='works';
+  root.dataset.route=active;
+  if(!entered){
+    if(workFrame)cancelAnimationFrame(workFrame);
+    workFrame=0;workPrevious=0;workRoute=false;workPlaying=false;
+    return;
+  }
+  if(!workRoute){
+    workRoute=true;workTime=workTarget=0;workSelected=0;workPlaying=false;
+  }
+  if(reduced.matches){workPlaying=false;if(workFrame)cancelAnimationFrame(workFrame);workFrame=0;workPrevious=0;}
+  if(document.hidden){if(workFrame)cancelAnimationFrame(workFrame);workFrame=0;workPrevious=0;}
+  paintWork();updateWorkControls();
+  if(workPlaying)queueWork();
+}
+window.addEventListener('resize',updateMotion);
+document.addEventListener('visibilitychange',updateMotion);
+if(reduced.addEventListener)reduced.addEventListener('change',updateMotion);
 theme(chosen || 'dark');
 route(true);
 
