@@ -1,20 +1,84 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="ko" data-theme="dark">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>최규현 클래스</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="최규현 포트폴리오 — Explore. Design. Express.">
+<title>CKH. — Portfolio</title>
+<script>try{const t=localStorage.getItem('ckh-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;else if(['#about','#lab','#contact'].includes(location.hash))document.documentElement.dataset.theme='light'}catch(e){}</script>
+<link rel="stylesheet" href="font/default/css/notosanskr.css">
+<link rel="stylesheet" href="CSS/portfolio.css">
+<script src="CSS/portfolio.js" defer></script>
 </head>
 <body>
-    <h1>hello github</h1>
-    <a href="king/login.html">버거킹 로그인 ui</a><br>
-    <a href="king/password_reset_1.html">비밀번호 재설정 1</a><br>
-    <a href="king/password_reset_2.html">비밀번호 재설정 2</a><br>
-    <a href="coupang/login.html">쿠팡 로그인</a><br>
-    <a href="coupang/themes/index.html"><strong>쿠팡 모바일 UI 디자인 테마 20종 →</strong></a><br>
-    <a href="wonkang/index.html">원강금속 메인페이지</a><br>
-    <a href="wonkang/company/about.html"><strong>원강금속 회사소개 서브페이지 바로가기 →</strong></a>
-    <br>
-    <a href="raspberry/index.html"><strong>라즈베리파이 4B 상세페이지 과제 →</strong></a>
+<a class="skip-link" href="#content">본문 바로가기</a>
+<div class="site-shell">
+<header class="site-header">
+<a class="brand" href="#home" aria-label="CKH 홈">CKH.</a>
+<div class="header-controls"><nav aria-label="주 메뉴"><a href="#home" data-nav="home" aria-current="page">Home</a><a href="#about" data-nav="about">About</a><a href="#works" data-nav="works">Works</a><a href="#lab" data-nav="lab">Lab</a><a href="#contact" data-nav="contact">Contact</a></nav><button class="theme-toggle" type="button" aria-label="밝은 테마로 전환" title="흑백 테마 전환"><span class="theme-symbol" aria-hidden="true"></span></button></div>
+</header>
+<main id="content" tabindex="-1">
+<section class="page home-page" id="home" data-page="home">
+<div class="home-hero"><div class="ascii-art"><pre aria-hidden="true">                                 .
+                       =++=-:..:=+***+=--:...
+                   :=**+=:::-=*##*+=-::::--==+++=
+               ..-+**+-::-=+###*+=-::-=+**###*++=---
+             ..-+**+=::-=*###*+=---=+*####*+=--:::....
+           :.:+*#*=-:-=*#%#*+=---=*#%%%#*+=--:---==++++=
+         -.:=*#*+---=*#%%#*=--=+*#%%%#*+=---==+**####***++
+        :.:+*#*=---+#%%#*+=-=+*#%%%#*+=--==+*##%%##*++=---:
+      =:.-+##+=--=*#%%#+====*#%%%%*+====+*##%%%##*+=--:::....
+     =..-*#*+---+*%%#*+===+#%%@%#*+===+*#%%%%##*+=----------:
+     ..-*#*=--=+#%%#*===+*#%@%%*+===+*#%%@%%#*+=----==+++**++=
+    :.-*#*=--=+#%%#+===+*%@@%#*+==++#%%@@%#*+==-==++**#####***+
+     :+#*=--=*#%%*+===+#%@@%#+===+*#%@@%#*+=====+**##%%###**+++
+    .=**=-:=+#%%*+===*#%@%%*+===+#%@@@%#*+====+*##%%%%#**+===--
+    -**=-:-+#%#*+=-=*#%@%#*+==+*#%@@%%*+====+*##%%%%#**+==-::::=
+    =*+-:-+#%#*+=-=*#%@%#*+==+*#%@@%#*+===++*#%%%%##*+==-:::...
+    ++=::=*##*+=-=+#%@%#*+==+*#%@@%#*+===+*#%%%%%#*+==--:::::.
+    ++::-+###+=-=+*%%%#*===+*#%@@%#*+===+*#%%%%%#*+=---::::::.
+     =:.-*##+=--=*#%%#*===+*#%@@%#+====+*#%%%%#*++=---------:.
+     =..=*#*=---+#%%#*+===+#%@%%#+====+*#%%%%#*+==-------=--:
+      ..=**+-:-=*#%#*+=-=+*%%%%#+====+*#%%%%#*+=-------===--
+        -**=-:-=*###+=--=*#%%%#*==-=+*#%%%%#*+=-------===--
+         =*=::-+*##*=---+*#%%#*+=--=+*#%%%#*+=--::-------:
+           =:.:=*#*+=--=+*#%#*+=---=+##%%#*+=--:::::--::
+             ..-***=-::-+*###*=----=*#####*+=-::::::..
+               .=**=-::-+*##*+=-:--=+*###*+=--::...
+                  ++-:.:=+*#*+-:::-=+**#**+==-:::
+                      : .-+**+=::..:-=++**+++
+                                 -</pre></div><h1 tabindex="-1">Explore. Design. Express.</h1><p>탐구하고, 정밀하게 설계하며, 자유롭게 표현합니다.</p></div>
+<section class="selected-works" aria-labelledby="selected-title"><h2 id="selected-title">Selected Works</h2>
+<a class="selected-link" href="wonkang/index.html"><strong>01&nbsp; 원강금속 웹사이트 리뉴얼</strong><span aria-hidden="true">↗</span></a>
+<a class="selected-link" href="raspberry/index.html"><strong>02&nbsp; Raspberry Pi 4B</strong><span aria-hidden="true">↗</span></a></section>
+</section>
+<section class="page about-page" id="about" data-page="about" hidden>
+<div class="page-heading"><h1 tabindex="-1">About.</h1><p>기술의 원리를 탐구하고, 디자인과 코드로 표현합니다.</p></div>
+<div class="profile"><div class="portrait" role="img" aria-label="증명사진 삽입 예정"><strong>PHOTO</strong><span>증명사진</span></div><div class="profile-copy"><h2>최규현</h2><p class="muted">특성화고 · 로봇과</p><h3>웹 기획 · 디자인 · 퍼블리싱</h3><p>웹 제작을 배우며 AI 시스템, 컴퓨팅 인프라, 프로그래밍을 탐구하고 있습니다. 기술과 창작의 연결을 통해 새로운 표현 방식을 시도합니다.</p></div></div>
+<section class="about-section"><h2>Design Philosophy</h2><div class="values"><div><small>01 / Exploration</small><h3>탐구</h3><p>원리와 가능성을 탐색한다.</p></div><div><small>02 / Precision</small><h3>정밀함</h3><p>구조와 디테일에 이유를 부여한다.</p></div><div><small>03 / Freedom</small><h3>자유</h3><p>기존 형식을 이해하고 표현을 확장한다.</p></div></div></section>
+<section class="about-section"><h2>Skills &amp; Tools</h2><dl class="skills"><div><dt>Figma</dt><dd>와이어프레임 · UI 디자인 · 프로토타입</dd></div><div><dt>HTML / CSS / JS</dt><dd>웹 구조 · 스타일 · 인터랙션</dd></div><div><dt>VS Code / GitHub</dt><dd>코드 작성 · 버전 관리 · 프로젝트 기록</dd></div></dl></section>
+<section class="about-section"><h2>Education &amp; Certificates</h2><h3>웹콘텐츠 실무양성 연계교육과정</h3><p class="muted">교육 및 자격증 세부 이력은 확인 후 추가</p></section>
+<section class="about-section"><h2>AI Workflow</h2><p class="workflow">리서치 → 기획·카피 → 디자인 → 코딩 → 직접 검토·수정</p><p class="muted">AI를 활용한 과정과 직접 개선한 부분은 프로젝트별로 기록합니다.</p></section>
+</section>
+<section class="page works-page" id="works" data-page="works" hidden>
+<div class="page-heading"><h1 tabindex="-1">Works.</h1><p>기획하고, 설계하고, 구현한 작업들.</p></div>
+<p class="course-label">Selected course projects</p>
+<article class="work-project"><div class="project-index"><strong>01 / COURSE PROJECT</strong><span>DESIGN &amp; DEVELOPMENT</span></div><div class="project-feature"><div class="motion-graphic"><svg xmlns="http://www.w3.org/2000/svg" width="520" height="338" viewBox="0 0 200 130" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><g class="motion-step" data-step="0"><rect x="25" y="15" width="150" height="100" rx="3"/></g><g class="motion-step" data-step="1"><path d="M25 32H175"/><circle cx="34" cy="24" r="1"/><circle cx="40" cy="24" r="1"/><circle cx="46" cy="24" r="1"/><rect x="35" y="41" width="130" height="30"/></g><g class="motion-step" data-step="2"><rect x="35" y="79" width="40" height="25"/><rect x="80" y="79" width="40" height="25"/><rect x="125" y="79" width="40" height="25"/></g><g class="motion-step" data-step="3"><path d="M47 54H112M47 61H85M43 88H66M88 88H111M133 88H156"/></g></g></svg></div><div class="project-summary"><h2>원강금속</h2><p>기업 웹사이트 리뉴얼</p><small>웹 기획 / UI·UX / 퍼블리싱</small><a href="wonkang/index.html">프로젝트 자세히 보기 <span aria-hidden="true">↗</span></a></div></div></article>
+<article class="work-project"><div class="project-index"><strong>02 / COURSE PROJECT</strong><span>DESIGN &amp; DEVELOPMENT</span></div><div class="project-feature"><div class="motion-graphic"><svg xmlns="http://www.w3.org/2000/svg" width="520" height="338" viewBox="0 0 200 130" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><g class="motion-step" data-step="0"><rect x="28" y="22" width="144" height="87" rx="6"/><circle cx="37" cy="31" r="3"/><circle cx="37" cy="100" r="3"/><circle cx="163" cy="31" r="3"/><circle cx="163" cy="100" r="3"/></g><g class="motion-step" data-step="1"><rect x="73" y="46" width="41" height="41" rx="2"/><rect x="144" y="44" width="34" height="23" rx="2"/><rect x="144" y="73" width="34" height="23" rx="2"/><circle cx="47" cy="32" r="1.5"/><circle cx="54" cy="32" r="1.5"/><circle cx="61" cy="32" r="1.5"/><circle cx="68" cy="32" r="1.5"/><circle cx="75" cy="32" r="1.5"/><circle cx="82" cy="32" r="1.5"/><circle cx="89" cy="32" r="1.5"/><circle cx="96" cy="32" r="1.5"/><circle cx="103" cy="32" r="1.5"/><circle cx="110" cy="32" r="1.5"/><circle cx="117" cy="32" r="1.5"/><circle cx="124" cy="32" r="1.5"/><circle cx="131" cy="32" r="1.5"/><circle cx="138" cy="32" r="1.5"/></g><g class="motion-step" data-step="2"><path d="M73 65H51V48H12M114 63H130V11H189M144 84H132V119H184"/><circle cx="12" cy="48" r="3"/><circle cx="189" cy="11" r="3"/><circle cx="184" cy="119" r="3"/></g><g class="motion-step" data-step="3"><path d="M81 56H106M81 64H106M81 72H99"/></g></g></svg></div><div class="project-summary"><h2>Raspberry Pi 4B</h2><p>제품 상세페이지 디자인</p><small>리서치 / 디자인 / 모션 그래픽</small><a href="raspberry/index.html">프로젝트 자세히 보기 <span aria-hidden="true">↗</span></a></div></div></article>
+<section class="personal-projects"><h2>Personal Projects</h2><p>개인 프로젝트 및 탐구 기록은 LAB에서 확인할 수 있습니다.</p><a href="#lab">Explore Lab ↗</a></section>
+</section>
+<section class="page lab-page" id="lab" data-page="lab" hidden>
+<div class="page-heading"><h1 tabindex="-1">Lab.</h1><p>공부하고 실험하는 과정의 기록.</p></div>
+<div class="filters" role="group" aria-label="탐구 분야"><button type="button" data-filter="all" aria-pressed="true">전체</button><button type="button" data-filter="ai" aria-pressed="false">AI</button><button type="button" data-filter="infra" aria-pressed="false">인프라</button><button type="button" data-filter="game" aria-pressed="false">게임</button><button type="button" data-filter="design" aria-pressed="false">디자인</button></div>
+<div class="archive"><section class="entries" aria-label="탐구 주제"><h2>2026 / 탐구 주제</h2><details class="entry" data-category="ai"><summary><div><small>AI SYSTEMS</small><h3>개인 AI 코딩 하네스</h3></div><span class="status">개발·검수 중</span><span class="entry-arrow" aria-hidden="true">↗</span></summary><p>에이전트 제어, 상위 모델 인계, Skills, 자동 복구를 개발하고 검수하는 프로젝트.</p></details><details class="entry" data-category="infra"><summary><div><small>INFRASTRUCTURE</small><h3>스마트폰 서버 구축</h3></div><span class="status">연구·개발 중</span><span class="entry-arrow" aria-hidden="true">↗</span></summary><p>Note20 Ultra 서버화 및 Bonsai LLM 구동을 연구하고 있습니다.</p></details><details class="entry" data-category="infra"><summary><div><small>INFRASTRUCTURE</small><h3>Ubuntu 노트북 서버</h3></div><span class="status">운영·개선 중</span><span class="entry-arrow" aria-hidden="true">↗</span></summary><p>Ubuntu 기반 서버, 원격 제어 및 하네스 운영을 개선하고 있습니다.</p></details><details class="entry" data-category="ai"><summary><div><small>AI RESEARCH</small><h3>로컬 LLM 성능 최적화</h3></div><span class="status">연구 주제</span><span class="entry-arrow" aria-hidden="true">↗</span></summary><p>개인 컴퓨팅 환경에서 로컬 LLM의 성능을 최적화하는 연구 주제입니다.</p></details><details class="entry" data-category="ai"><summary><div><small>AI RESEARCH</small><h3>MoE 전문가 동적 로딩</h3></div><span class="status">연구 주제</span><span class="entry-arrow" aria-hidden="true">↗</span></summary><p>SSD·RAM·VRAM의 계층적 활용을 검토하는 연구 주제입니다.</p></details><details class="entry" data-category="design"><summary><div><small>DESIGN</small><h3>AI 디자인 플러그인</h3></div><span class="status">연구 주제</span><span class="entry-arrow" aria-hidden="true">↗</span></summary><p>디자인 작업의 인지적 비용 절감을 목표로 하는 연구 주제입니다.</p></details><p class="empty-state" hidden>아직 게시된 기록이 없습니다.</p></section><aside class="archive-index"><h2>Index</h2><div class="index-links"><button type="button" data-filter="ai">Artificial Intelligence</button><button type="button" data-filter="infra">Infrastructure</button><button type="button" data-filter="game">Game Development</button><button type="button" data-filter="design">Design &amp; Development</button></div><hr><h3>Archive</h3><p>2026</p></aside></div>
+</section>
+<section class="page contact-page" id="contact" data-page="contact" hidden>
+<div class="contact-heading"><h1 tabindex="-1">Contact.</h1><p>함께 탐구하고, 만들어 갑니다.</p></div>
+<div class="contact-list"><div class="contact-row"><strong>Email</strong><span>공개할 주소 입력 예정</span><span aria-hidden="true">—</span></div><a class="contact-row" href="https://github.com/ajrwkvkqzhs/first_class"><strong>GitHub</strong><span>github.com/ajrwkvkqzhs/first_class</span><span aria-hidden="true">↗</span></a><div class="contact-row"><strong>Resume</strong><span>이력서 파일 준비 후 연결</span><span aria-hidden="true">—</span></div></div>
+</section>
+</main>
+<footer class="site-footer"><strong>CKH. / 최규현</strong><span>Explore. Design. Express.</span></footer>
+</div>
+<noscript><style>.page[hidden]{display:block!important}.page{margin-bottom:80px}.theme-toggle{display:none}</style></noscript>
 </body>
 </html>
