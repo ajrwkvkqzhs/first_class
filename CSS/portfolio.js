@@ -30,11 +30,12 @@ const workScenes=[...worksStage.querySelectorAll('[data-work-scene]')].map(artic
 const workPlay=worksPage.querySelector('[data-work-action="play"]');
 const workCounter=worksPage.querySelector('.works-counter');
 const workBar=worksPage.querySelector('.works-timeline i');
+const workRange=worksPage.querySelector('.works-timeline input');
 const workHint=worksPage.querySelector('.works-hint');
 const sceneDuration=8, dissolve=1.25, cycle=sceneDuration*workScenes.length;
 const wrap=(n,m)=>((n%m)+m)%m;
 let workTime=0,workTarget=0,workPlaying=false,workFrame=0,workPrevious=0,workRoute=false,workSelected=0;
-let wheelReducedAt=-Infinity,touchY=null;
+let wheelReducedAt=-Infinity,touchY=null,workStarted=false;
 function workPhase(time,index){
   const local=wrap(time-index*sceneDuration,cycle);
   if(local<sceneDuration)return {alpha:1-worksSmooth((local-(sceneDuration-dissolve))/dissolve),age:local+dissolve};
@@ -75,14 +76,18 @@ function paintWork(){
     }
   });
   workCounter.textContent=String(dominant+1).padStart(2,'0')+' / '+String(workScenes.length).padStart(2,'0');
-  workBar.style.transform='scaleX('+((reduced.matches?dominant:wrap(workTime,cycle)/sceneDuration)/workScenes.length)+')';
+  const elapsed=reduced.matches?dominant*sceneDuration:wrap(workTime,cycle);
+  workBar.style.transform='scaleX('+(elapsed/cycle)+')';
+  workRange.value=String(elapsed);
+  workRange.setAttribute('aria-valuetext',elapsed.toFixed(1)+'초 / '+cycle+'초');
 }
 function updateWorkControls(){
   workPlay.textContent=workPlaying?'Pause':'Play';
   workPlay.setAttribute('aria-label',workPlaying?'모션 일시 정지':'모션 재생');
   workPlay.setAttribute('aria-pressed',String(workPlaying));
   workPlay.disabled=reduced.matches;
-  workHint.textContent=reduced.matches?'Scroll to switch':workPlaying?'Scroll to seek':'Scroll to play';
+  workRange.disabled=reduced.matches;
+  workHint.textContent=reduced.matches?'Scroll to switch':workPlaying||workStarted?'Scroll to seek':'Scroll to play';
 }
 function tickWork(now){
   workFrame=0;
@@ -98,7 +103,13 @@ function tickWork(now){
 }
 function queueWork(){if(!workFrame&&active==='works'&&!document.hidden&&!reduced.matches){workPrevious=0;workFrame=requestAnimationFrame(tickWork);}}
 function setWorkPlaying(value){
+  workStarted=true;
   workPlaying=value&&!reduced.matches;
+  if(!workPlaying){
+    // Freeze the exact displayed frame, including any pending wheel seek.
+    if(workFrame)cancelAnimationFrame(workFrame);
+    workFrame=0;workPrevious=0;workTarget=workTime;
+  }
   updateWorkControls();
   if(workPlaying)queueWork();
 }
@@ -107,7 +118,8 @@ function seekWork(delta){
     workSelected=wrap(workSelected+(delta>0?1:-1),workScenes.length);
     workTime=workTarget=workSelected*sceneDuration;paintWork();return;
   }
-  if(!workPlaying)setWorkPlaying(true);
+  // First wheel starts playback; later wheels respect an explicit Pause.
+  if(!workStarted)setWorkPlaying(true);
   // Bound the accumulated seek so a fast wheel never skips the entire dissolve.
   workTarget=workTime+Math.max(-1.4,Math.min(1.4,workTarget-workTime+delta));
   queueWork();
@@ -130,20 +142,34 @@ worksStage.addEventListener('touchmove',event=>{
 },{passive:false});
 for(const name of ['touchend','touchcancel'])worksStage.addEventListener(name,()=>{touchY=null;});
 worksPage.addEventListener('keydown',event=>{
-  if(event.target.closest('a,button')||event.ctrlKey||event.metaKey||event.altKey)return;
+  if(event.target.closest('a,button,input')||event.ctrlKey||event.metaKey||event.altKey)return;
   if(['ArrowDown','PageDown','ArrowRight','ArrowUp','PageUp','ArrowLeft'].includes(event.key)){
     event.preventDefault();seekWork(['ArrowDown','PageDown','ArrowRight'].includes(event.key)?.55:-.55);
   }else if(event.code==='Space'&&!reduced.matches){event.preventDefault();setWorkPlaying(!workPlaying);}
 });
 workPlay.addEventListener('click',()=>setWorkPlaying(!workPlaying));
+workRange.addEventListener('input',()=>{
+  if(reduced.matches)return;
+  workStarted=true;
+  if(workFrame)cancelAnimationFrame(workFrame);
+  workFrame=0;workPrevious=0;
+  workTime=workTarget=Math.min(cycle-.001,Math.max(0,Number(workRange.value)));
+  paintWork();updateWorkControls();
+  if(workPlaying)queueWork();
+});
 function switchWork(direction){
   const current=reduced.matches?workSelected:Number(workCounter.textContent.slice(0,2))-1;
   const next=wrap(current+direction,workScenes.length);
   workSelected=next;
   if(reduced.matches){workTime=workTarget=next*sceneDuration;paintWork();return;}
-  // Explicit scene navigation starts just before the desired crossfade.
-  workTime=workTarget=next*sceneDuration-dissolve-.02;
-  paintWork();setWorkPlaying(true);
+  // Navigate to the selected scene itself, not to the outgoing scene.
+  // Changing projects must not unexpectedly resume paused playback.
+  workStarted=true;
+  if(workFrame)cancelAnimationFrame(workFrame);
+  workFrame=0;workPrevious=0;
+  workTime=workTarget=next*sceneDuration;
+  paintWork();updateWorkControls();
+  if(workPlaying)queueWork();
 }
 worksPage.querySelector('[data-work-action="prev"]').addEventListener('click',()=>switchWork(-1));
 worksPage.querySelector('[data-work-action="next"]').addEventListener('click',()=>switchWork(1));
@@ -152,11 +178,11 @@ function updateMotion(){
   root.dataset.route=active;
   if(!entered){
     if(workFrame)cancelAnimationFrame(workFrame);
-    workFrame=0;workPrevious=0;workRoute=false;workPlaying=false;
+    workFrame=0;workPrevious=0;workRoute=false;workPlaying=false;workStarted=false;
     return;
   }
   if(!workRoute){
-    workRoute=true;workTime=workTarget=0;workSelected=0;workPlaying=false;
+    workRoute=true;workTime=workTarget=0;workSelected=0;workPlaying=false;workStarted=false;
   }
   if(reduced.matches){workPlaying=false;if(workFrame)cancelAnimationFrame(workFrame);workFrame=0;workPrevious=0;}
   if(document.hidden){if(workFrame)cancelAnimationFrame(workFrame);workFrame=0;workPrevious=0;}

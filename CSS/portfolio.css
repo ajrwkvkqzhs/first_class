@@ -480,3 +480,14 @@ html[data-route="works"] .works-controls{display:grid;grid-template-columns:auto
   html[data-route="works"] .project-summary a{grid-column:3;grid-row:1/3}
 }
 @media(prefers-reduced-motion:reduce){.works-page .motion-signals{display:none}}
+
+/* Works playback controls: the progress line doubles as a real seek control. */
+.works-timeline{position:relative;height:32px;overflow:visible;background:none;display:flex;align-items:center}
+.works-timeline::before{content:"";position:absolute;inset-inline:0;top:calc(50% - 1px);height:2px;background:var(--line);pointer-events:none}
+.works-timeline i{position:absolute;left:0;top:calc(50% - 1px);height:2px;pointer-events:none}
+.works-timeline input{position:absolute;inset:0;width:100%;height:32px;margin:0;opacity:0;cursor:pointer}
+.works-timeline:focus-within{outline:1px solid currentColor;outline-offset:2px}
+.works-timeline:has(input:disabled) input{cursor:default}
+.works-playback button{min-width:36px;min-height:40px}
+.works-playback button[data-work-action="play"]{min-width:52px}
+@media(max-width:700px){.works-playback{gap:6px}.works-playback button{min-width:28px}.works-playback button[data-work-action="play"]{min-width:44px}}
