@@ -99,6 +99,10 @@ if(asciiSwitch){
     const steps=dt>0?Math.max(1,Math.ceil(dt/8)):0;
     const h=steps?dt/steps/16.667:0;
     const occupied=new Set();
+    // A half-cell lattice allows light-mode compression without spreading the cluster back out.
+    const grid=attract?cellWidth/2:cellWidth;
+    const origin=cellWidth/2;
+    const denseFont=Math.max(3,Math.round(cellWidth*.72))+'px '+getComputedStyle(glyphs).fontFamily;
     let unsettled=false;
     for(const p of particles){
       let tx=p.bx,ty=p.by;
@@ -108,11 +112,11 @@ if(asciiSwitch){
         if(d<radius){
           const t=d/radius;
           // Light gathers a readable cluster, rather than collapsing everything into one point.
-          const mapped=attract?d*(.45+.55*t*t):innerRadius+(radius-innerRadius)*t;
+          const mapped=attract?d*(.20+.80*t*t*t):innerRadius+(radius-innerRadius)*t;
           const ux=d>.01?dx/d:Math.cos(p.angle);
           const uy=d>.01?dy/d:Math.sin(p.angle);
           const influence=(1-t)*(1-t);
-          const drag=attract?17:25;
+          const drag=attract?15:23;
           tx=pointer.x+ux*mapped+driftX*drag*influence;
           ty=pointer.y+uy*mapped+driftY*drag*influence;
         }
@@ -121,7 +125,7 @@ if(asciiSwitch){
       if(reduced.matches){p.x=tx;p.y=ty;p.vx=p.vy=0;}
       else for(let s=0;s<steps;s++){
         const k=attract?.135:.16;
-        const damping=Math.pow(attract?.84:.86,h);
+        const damping=Math.pow(attract?.80:.82,h);
         p.vx=(p.vx+(tx-p.x)*k*h)*damping;
         p.vy=(p.vy+(ty-p.y)*k*h)*damping;
         p.x+=p.vx*h;p.y+=p.vy*h;
@@ -129,8 +133,10 @@ if(asciiSwitch){
       if(Math.hypot(tx-p.x,ty-p.y)>.15||Math.hypot(p.vx,p.vy)>.15)unsettled=true;
       else{p.x=tx;p.y=ty;p.vx=p.vy=0;}
       if(progress<=p.delay)continue;
-      let ix=Math.round((p.x-cellWidth*.5)/cellWidth);
-      let iy=Math.round((p.y-cellHeight*.5)/cellHeight);
+      const dense=attract&&hovered&&!reduced.matches&&Math.hypot(p.bx-pointer.x,p.by-pointer.y)<radius;
+      let ix=Math.round((p.x-origin)/grid);
+      let iy=Math.round((p.y-origin)/grid);
+      if(attract&&!dense){ix=Math.round(ix/2)*2;iy=Math.round(iy/2)*2;}
       const key=(x,y)=>x+':'+y;
       // Avoid drawing several characters on the same grid cell. Use nearby free cells
       // for the compact cluster; discard only visual overlaps, never the particle itself.
@@ -142,7 +148,7 @@ if(asciiSwitch){
             if(Math.max(Math.abs(x),Math.abs(y))!==ring)continue;
             const cx=ix+x,cy=iy+y;
             if(occupied.has(key(cx,cy)))continue;
-            const px=(cx+.5)*cellWidth,py=(cy+.5)*cellHeight;
+            const px=origin+cx*grid,py=origin+cy*grid;
             if(px<0||px>width||py<0||py>height)continue;
             // Preserve the dark cursor hole when redistributing crowded cells.
             if(hovered&&!attract&&!reduced.matches&&Math.hypot(px-pointer.x,py-pointer.y)<innerRadius-cellWidth)continue;
@@ -157,7 +163,8 @@ if(asciiSwitch){
       }
       occupied.add(key(ix,iy));
       ctx.globalAlpha=Math.min(1,(progress-p.delay)/.24);
-      ctx.fillText(p.char,(ix+.5)*cellWidth,(iy+.5)*cellHeight);
+      ctx.font=dense?denseFont:glyphFont;
+      ctx.fillText(p.char,origin+ix*grid,origin+iy*grid);
     }
     ctx.globalAlpha=1;return unsettled;
   }
