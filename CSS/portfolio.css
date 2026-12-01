@@ -427,10 +427,11 @@ html{scrollbar-gutter:stable both-edges}
 .works-page .motion-card{transform-box:fill-box;transform-origin:center}
 .works-page .motion-signals{opacity:0;pointer-events:none}
 .works-controls{display:none}
-html[data-route="works"]{overflow:hidden;scrollbar-gutter:auto}
+html[data-route="works"]{overflow:hidden}
 html[data-route="works"] body{overflow:hidden;overscroll-behavior:none}
 html[data-route="works"] .site-shell{height:100dvh;min-height:0;max-width:none;padding-bottom:0}
-html[data-route="works"] .site-header{width:100%;max-width:1120px;margin-inline:auto}
+/* Match the inner width of the shared 1280px shell, including responsive padding. */
+html[data-route="works"] .site-header{width:100%;max-width:calc(1280px - 2 * var(--pad));margin-inline:auto}
 html[data-route="works"] #content{display:flex;flex-direction:column;min-height:0}
 html[data-route="works"] .site-footer{display:none}
 html[data-route="works"] .works-page{flex:1;min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:8px;padding-top:clamp(12px,2.5vh,24px)}
@@ -462,7 +463,6 @@ html[data-route="works"] .works-controls{display:grid;grid-template-columns:auto
 .works-lab-link{white-space:nowrap}
 .works-lab-link{color:var(--fg)}
 @media(max-width:700px){
-  html[data-route="works"] .site-header{min-height:96px;padding:12px 0}
   html[data-route="works"] .works-page{gap:5px;padding-top:10px}
   html[data-route="works"] .project-summary{gap:3px 8px;grid-template-columns:1fr auto}
   html[data-route="works"] .project-summary h2{font-size:clamp(21px,4vh,34px)}
@@ -470,7 +470,6 @@ html[data-route="works"] .works-controls{display:grid;grid-template-columns:auto
   html[data-route="works"] .works-controls{grid-template-columns:auto minmax(12px,1fr);gap:10px;padding-top:7px}
 }
 @media(max-height:500px) and (min-width:701px){
-  html[data-route="works"] .site-header{min-height:64px}
   html[data-route="works"] .works-page .page-heading p,html[data-route="works"] .course-label{display:none}
   html[data-route="works"] .works-page{grid-template-rows:auto minmax(0,1fr) auto}
   html[data-route="works"] .project-summary{grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:4px 12px}
