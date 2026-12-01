@@ -27,49 +27,99 @@ window.addEventListener('scroll',schedule,{passive:true});window.addEventListene
 theme(chosen || 'dark');
 route(true);
 
-// HOME: readable CKH. becomes the original ASCII sphere through a glyph reveal.
+// HOME: rasterize the actual text into a monospace character mask.
+// While hovering, animate the characters near the pointer without losing the word silhouette.
 const asciiSwitch=document.querySelector('.ascii-switch');
 if(asciiSwitch){
+  const word=asciiSwitch.querySelector('.ascii-word');
   const glyphs=asciiSwitch.querySelector('.ascii-glyphs');
-  const original=glyphs.textContent;
-  const lines=original.split('\n');
+  const canvas=document.createElement('canvas');
+  const ctx=canvas.getContext('2d',{willReadFrequently:true});
   const symbols='.:+-=*#%@';
-  let progress=0,target=0,frame=0,previous=0,hovered=false,pinned=false;
+  const pointer={x:-999,y:-999};
+  let mask=[],columns=0,rows=0,cellWidth=1,cellHeight=1;
+  let progress=0,target=0,frame=0,previous=0,lastDraw=0,hovered=false,pinned=false;
   const seed=(x,y)=>{const n=Math.sin(x*127.1+y*311.7)*43758.5453;return n-Math.floor(n)};
+  function buildMask(){
+    if(!ctx||!word.getBoundingClientRect().width)return;
+    const ws=getComputedStyle(word),gs=getComputedStyle(glyphs);
+    const font=ws.fontWeight+' '+ws.fontSize+' '+ws.fontFamily;
+    ctx.font=gs.fontSize+' '+gs.fontFamily;
+    cellWidth=ctx.measureText('M').width;
+    cellHeight=parseFloat(gs.lineHeight)||parseFloat(gs.fontSize)*1.05;
+    ctx.font=font;
+    const metrics=ctx.measureText(word.textContent);
+    const ascent=metrics.actualBoundingBoxAscent||parseFloat(ws.fontSize)*.8;
+    const descent=metrics.actualBoundingBoxDescent||0;
+    const boxWidth=Math.max(metrics.width,word.getBoundingClientRect().width);
+    const boxHeight=word.getBoundingClientRect().height;
+    if(!cellWidth||!boxHeight)return;
+    columns=Math.ceil(boxWidth/cellWidth)+2;
+    rows=Math.ceil(boxHeight/cellHeight)+2;
+    const scale=4;
+    canvas.width=columns*scale;
+    canvas.height=rows*scale;
+    ctx.setTransform(scale/cellWidth,0,0,scale/cellHeight,0,0);
+    ctx.font=font;
+    ctx.fillStyle='#fff';
+    ctx.textAlign='center';
+    ctx.textBaseline='alphabetic';
+    ctx.fillText(word.textContent,columns*cellWidth/2,(rows*cellHeight+ascent-descent)/2);
+    const data=ctx.getImageData(0,0,canvas.width,canvas.height).data;
+    mask=Array.from({length:rows},(_,y)=>Array.from({length:columns},(_,x)=>{
+      let sum=0;for(let dy=0;dy<scale;dy++)for(let dx=0;dx<scale;dx++)sum+=data[((y*scale+dy)*canvas.width+x*scale+dx)*4+3];
+      return sum/(scale*scale*255);
+    }));
+    draw(performance.now());
+  }
   function draw(now){
     asciiSwitch.style.setProperty('--morph',String(progress));
-    if(progress<=0||progress>=1){glyphs.textContent=original;return}
-    const tick=Math.floor(now/55);
-    glyphs.textContent=lines.map((line,y)=>Array.from(line,(ch,x)=>{
-      if(ch===' ')return ' ';
-      const delay=seed(x,y)*.78;
+    if(!mask.length)return;
+    const tick=Math.floor(now/65);
+    glyphs.textContent=mask.map((line,y)=>line.map((coverage,x)=>{
+      if(coverage<.14)return ' ';
+      const delay=seed(x,y)*.7;
       if(progress<delay)return ' ';
-      if(progress<delay+.16)return symbols[Math.floor(seed(x+tick,y)*symbols.length)];
-      return ch;
+      let index=Math.max(0,Math.min(symbols.length-1,Math.round(coverage*(symbols.length-1))));
+      if(progress<delay+.19)return symbols[Math.floor(seed(x+tick,y)*symbols.length)];
+      if(hovered&&!reduced.matches){
+        const d=Math.hypot(x-pointer.x,(y-pointer.y)*1.5);
+        const influence=Math.max(0,1-d/15);
+        if(influence>0){
+          const wave=Math.sin(d*.65-now/145)*influence;
+          index=Math.max(0,Math.min(symbols.length-1,index+Math.round(wave*4)));
+          if(seed(x+tick,y)<influence*.38)index=Math.floor(seed(x,y+tick)*symbols.length);
+        }
+      }
+      return symbols[index];
     }).join('')).join('\n');
   }
   function animate(now){
-    const dt=previous?Math.min(40,now-previous):16;
-    previous=now;
-    const difference=target-progress;
-    progress+=difference*Math.min(1,dt/115);
+    const dt=previous?Math.min(40,now-previous):16;previous=now;
+    progress+=(target-progress)*Math.min(1,dt/105);
     if(Math.abs(target-progress)<.008)progress=target;
-    draw(now);
-    if(progress!==target)frame=requestAnimationFrame(animate);
-    else{frame=0;previous=0}
+    if(now-lastDraw>=30||progress!==target){lastDraw=now;draw(now)}
+    if(progress!==target||hovered){frame=requestAnimationFrame(animate)}
+    else{frame=0;previous=0;draw(now)}
   }
   function setTarget(){
-    target=hovered||pinned?1:0;
+    target=mask.length&&(hovered||pinned)?1:0;
     if(reduced.matches){if(frame)cancelAnimationFrame(frame);frame=0;previous=0;progress=target;draw(0);return}
-    if(!frame){previous=0;frame=requestAnimationFrame(animate)}
+    if(!frame&&(progress!==target||hovered)){previous=0;frame=requestAnimationFrame(animate)}
+  }
+  function locate(event){
+    const box=glyphs.getBoundingClientRect();
+    pointer.x=(event.clientX-box.left)/cellWidth;
+    pointer.y=(event.clientY-box.top)/cellHeight;
   }
   function reset(){
-    hovered=false;pinned=false;
-    asciiSwitch.setAttribute('aria-pressed','false');
-    setTarget();
+    hovered=false;pinned=false;pointer.x=pointer.y=-999;
+    asciiSwitch.setAttribute('aria-pressed','false');setTarget();
   }
-  asciiSwitch.addEventListener('pointerenter',event=>{if(event.pointerType==='mouse'){hovered=true;setTarget()}});
-  asciiSwitch.addEventListener('pointerleave',event=>{if(event.pointerType==='mouse'){hovered=false;setTarget()}});
+  function rebuild(){buildMask();setTarget()}
+  asciiSwitch.addEventListener('pointerenter',event=>{if(event.pointerType==='mouse'){if(!mask.length)buildMask();hovered=true;locate(event);setTarget()}});
+  asciiSwitch.addEventListener('pointermove',event=>{if(event.pointerType==='mouse')locate(event)});
+  asciiSwitch.addEventListener('pointerleave',event=>{if(event.pointerType==='mouse'){hovered=false;pointer.x=pointer.y=-999;setTarget()}});
   asciiSwitch.addEventListener('click',event=>{
     if(event.pointerType==='mouse'||(event.detail>0&&hovered))return;
     pinned=!pinned;asciiSwitch.setAttribute('aria-pressed',String(pinned));setTarget();
@@ -77,6 +127,9 @@ if(asciiSwitch){
   asciiSwitch.addEventListener('blur',reset);
   asciiSwitch.addEventListener('pointercancel',reset);
   window.addEventListener('blur',reset);
-  window.addEventListener('hashchange',reset);
+  window.addEventListener('resize',rebuild);
+  window.addEventListener('hashchange',()=>{reset();if(active==='home')requestAnimationFrame(rebuild)});
   if(reduced.addEventListener)reduced.addEventListener('change',setTarget);
+  rebuild();
+  if(document.fonts)document.fonts.ready.then(rebuild);
 }

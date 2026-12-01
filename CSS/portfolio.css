@@ -105,11 +105,10 @@ main{flex:1;min-width:0}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important}}
 
 
-/* Text-to-ASCII transition. The fixed hit area does not move as glyphs change. */
-.ascii-switch{position:relative;display:grid;place-items:center;width:min(100%,780px);height:100%;max-height:620px;isolation:isolate;cursor:default;user-select:none;-webkit-user-select:none}
-.ascii-word,.ascii-glyphs{grid-area:1/1;pointer-events:none}
-.ascii-word{font-family:'Pretendard Variable',sans-serif;font-size:clamp(92px,18vw,270px);font-weight:750;line-height:1;letter-spacing:-.085em;color:var(--fg);opacity:calc(1 - var(--morph,0));transform:scale(calc(1 - var(--morph,0)*.06))}
-.ascii-glyphs{display:block;opacity:var(--morph,0);white-space:pre;line-height:1.1053;font-variant-ligatures:none;overflow-wrap:normal;word-break:normal}
+
+/* Keep the text and the ASCII glyph mask in the same fixed coordinate space. */
+.ascii-switch{position:relative;display:grid;place-items:center;width:100%;height:100%;max-height:620px;isolation:isolate;cursor:default;user-select:none;-webkit-user-select:none}
+.ascii-word{display:block;pointer-events:none;white-space:nowrap;font-family:'Pretendard Variable',sans-serif;font-size:clamp(30px,12vw,180px);font-weight:750;line-height:1.05;letter-spacing:0;color:var(--fg);opacity:calc(1 - var(--morph,0))}
+.ascii-glyphs{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none;display:block;opacity:var(--morph,0);font-family:'Roboto Mono','Courier New',monospace;font-size:clamp(4px,.66vw,9px);line-height:1.05;letter-spacing:0;font-variant-ligatures:none;white-space:pre;overflow-wrap:normal;word-break:normal;text-align:left}
 .ascii-switch:focus-visible{outline-offset:-4px}
-@media(max-width:700px){.ascii-word{font-size:clamp(72px,24vw,150px)}}
-@media(prefers-reduced-motion:reduce){.ascii-word{transform:none}}
+@media(max-width:700px){.ascii-word{font-size:clamp(30px,11.5vw,82px)}}
