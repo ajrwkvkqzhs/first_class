@@ -129,3 +129,6 @@ main{flex:1;min-width:0}
   .home-page .selected-link{font-size:17px;padding:14px 0}
   .home-page .selected-link span{font-size:20px}
 }
+
+/* Canvas particles can move freely instead of changing characters in a fixed text grid. */
+.ascii-switch .ascii-glyphs{inset:0;transform:none;width:100%;height:100%;pointer-events:none}

@@ -27,109 +27,123 @@ window.addEventListener('scroll',schedule,{passive:true});window.addEventListene
 theme(chosen || 'dark');
 route(true);
 
-// HOME: rasterize the actual text into a monospace character mask.
-// While hovering, animate the characters near the pointer without losing the word silhouette.
+// HOME: sample the text silhouette, then repel individual ASCII characters from the pointer.
 const asciiSwitch=document.querySelector('.ascii-switch');
 if(asciiSwitch){
   const word=asciiSwitch.querySelector('.ascii-word');
   const glyphs=asciiSwitch.querySelector('.ascii-glyphs');
-  const canvas=document.createElement('canvas');
-  const ctx=canvas.getContext('2d',{willReadFrequently:true});
+  const ctx=glyphs.getContext('2d');
+  const sampler=document.createElement('canvas');
+  const sample=sampler.getContext('2d',{willReadFrequently:true});
   const symbols='.:+-=*#%@';
-  const pointer={x:-999,y:-999};
-  let mask=[],columns=0,rows=0,cellWidth=1,cellHeight=1;
-  let progress=0,target=0,frame=0,previous=0,lastDraw=0,hovered=false,pinned=false;
+  const pointer={x:-9999,y:-9999};
+  let particles=[],width=0,height=0,dpr=1,cellWidth=1,cellHeight=1,glyphFont='';
+  let progress=0,target=0,frame=0,previous=0,hovered=false,pinned=false;
   const seed=(x,y)=>{const n=Math.sin(x*127.1+y*311.7)*43758.5453;return n-Math.floor(n)};
   function buildMask(){
-    if(!ctx||!word.getBoundingClientRect().width)return;
+    if(!ctx||!sample)return;
+    const rect=asciiSwitch.getBoundingClientRect();
+    const wr=word.getBoundingClientRect();
+    if(!rect.width||!rect.height||!wr.width)return;
+    width=rect.width;height=rect.height;dpr=Math.min(window.devicePixelRatio||1,2);
+    glyphs.width=Math.round(width*dpr);glyphs.height=Math.round(height*dpr);
     const ws=getComputedStyle(word),gs=getComputedStyle(glyphs);
     const font=ws.fontWeight+' '+ws.fontSize+' '+ws.fontFamily;
-    ctx.font=gs.fontSize+' '+gs.fontFamily;
-    cellWidth=ctx.measureText('M').width;
+    glyphFont=gs.fontSize+' '+gs.fontFamily;
+    sample.font=glyphFont;
+    cellWidth=sample.measureText('M').width;
     cellHeight=parseFloat(gs.lineHeight)||parseFloat(gs.fontSize)*1.05;
-    ctx.font=font;
-    const metrics=ctx.measureText(word.textContent);
+    sample.font=font;
+    const metrics=sample.measureText(word.textContent);
     const ascent=metrics.actualBoundingBoxAscent||parseFloat(ws.fontSize)*.8;
     const descent=metrics.actualBoundingBoxDescent||0;
-    const boxWidth=Math.max(metrics.width,word.getBoundingClientRect().width);
-    const boxHeight=word.getBoundingClientRect().height;
-    if(!cellWidth||!boxHeight)return;
-    columns=Math.ceil(boxWidth/cellWidth)+2;
-    rows=Math.ceil(boxHeight/cellHeight)+2;
-    const scale=4;
-    canvas.width=columns*scale;
-    canvas.height=rows*scale;
-    ctx.setTransform(scale/cellWidth,0,0,scale/cellHeight,0,0);
-    ctx.font=font;
-    ctx.fillStyle='#fff';
-    ctx.textAlign='center';
-    ctx.textBaseline='alphabetic';
-    ctx.fillText(word.textContent,columns*cellWidth/2,(rows*cellHeight+ascent-descent)/2);
-    const data=ctx.getImageData(0,0,canvas.width,canvas.height).data;
-    mask=Array.from({length:rows},(_,y)=>Array.from({length:columns},(_,x)=>{
-      let sum=0;for(let dy=0;dy<scale;dy++)for(let dx=0;dx<scale;dx++)sum+=data[((y*scale+dy)*canvas.width+x*scale+dx)*4+3];
-      return sum/(scale*scale*255);
-    }));
-    draw(performance.now());
+    const columns=Math.ceil(Math.max(metrics.width,wr.width)/cellWidth)+2;
+    const rows=Math.ceil(wr.height/cellHeight)+2,scale=4;
+    sampler.width=columns*scale;sampler.height=rows*scale;
+    sample.setTransform(scale/cellWidth,0,0,scale/cellHeight,0,0);
+    sample.font=font;sample.fillStyle='#fff';sample.textAlign='center';sample.textBaseline='alphabetic';
+    sample.fillText(word.textContent,columns*cellWidth/2,(rows*cellHeight+ascent-descent)/2);
+    const data=sample.getImageData(0,0,sampler.width,sampler.height).data;
+    const left=wr.left-rect.left+wr.width/2-columns*cellWidth/2;
+    const top=wr.top-rect.top+wr.height/2-rows*cellHeight/2;
+    particles=[];
+    for(let y=0;y<rows;y++)for(let x=0;x<columns;x++){
+      let sum=0;
+      for(let dy=0;dy<scale;dy++)for(let dx=0;dx<scale;dx++)sum+=data[((y*scale+dy)*sampler.width+x*scale+dx)*4+3];
+      const coverage=sum/(scale*scale*255);
+      if(coverage<.14)continue;
+      const bx=left+(x+.5)*cellWidth,by=top+(y+.5)*cellHeight;
+      const index=Math.min(symbols.length-1,Math.round(coverage*(symbols.length-1)));
+      particles.push({bx,by,x:bx,y:by,delay:seed(x,y)*.65,char:symbols[index],angle:seed(x+1,y+1)*Math.PI*2});
+    }
+    paint(0);
   }
-  function draw(now){
+  function paint(dt){
     asciiSwitch.style.setProperty('--morph',String(progress));
-    if(!mask.length)return;
-    const tick=Math.floor(now/65);
-    glyphs.textContent=mask.map((line,y)=>line.map((coverage,x)=>{
-      if(coverage<.14)return ' ';
-      const delay=seed(x,y)*.7;
-      if(progress<delay)return ' ';
-      let index=Math.max(0,Math.min(symbols.length-1,Math.round(coverage*(symbols.length-1))));
-      if(progress<delay+.19)return symbols[Math.floor(seed(x+tick,y)*symbols.length)];
+    if(!ctx||!width||!height)return false;
+    ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,width,height);
+    ctx.fillStyle=getComputedStyle(glyphs).color;
+    ctx.font=glyphFont;ctx.textAlign='center';ctx.textBaseline='middle';
+    const radius=Math.max(38,Math.min(105,width*.105));
+    const strength=radius*.72;
+    const ease=reduced.matches?1:1-Math.exp(-Math.max(dt,1)/82);
+    let unsettled=false;
+    for(const p of particles){
+      let tx=p.bx,ty=p.by;
       if(hovered&&!reduced.matches){
-        const d=Math.hypot(x-pointer.x,(y-pointer.y)*1.5);
-        const influence=Math.max(0,1-d/15);
-        if(influence>0){
-          const wave=Math.sin(d*.65-now/145)*influence;
-          index=Math.max(0,Math.min(symbols.length-1,index+Math.round(wave*4)));
-          if(seed(x+tick,y)<influence*.38)index=Math.floor(seed(x,y+tick)*symbols.length);
+        const dx=p.bx-pointer.x,dy=p.by-pointer.y,d=Math.hypot(dx,dy);
+        if(d<radius){
+          const force=strength*Math.pow(1-d/radius,1.45);
+          tx+=(d>.01?dx/d:Math.cos(p.angle))*force;
+          ty+=(d>.01?dy/d:Math.sin(p.angle))*force;
         }
       }
-      return symbols[index];
-    }).join('')).join('\n');
+      p.x+=(tx-p.x)*ease;p.y+=(ty-p.y)*ease;
+      if(Math.hypot(tx-p.x,ty-p.y)>.08)unsettled=true;
+      else{p.x=tx;p.y=ty}
+      if(progress>p.delay){
+        ctx.globalAlpha=Math.min(1,(progress-p.delay)/.24);
+        ctx.fillText(p.char,p.x,p.y);
+      }
+    }
+    ctx.globalAlpha=1;return unsettled;
   }
   function animate(now){
     const dt=previous?Math.min(40,now-previous):16;previous=now;
     progress+=(target-progress)*Math.min(1,dt/105);
     if(Math.abs(target-progress)<.008)progress=target;
-    if(now-lastDraw>=30||progress!==target){lastDraw=now;draw(now)}
-    if(progress!==target||hovered){frame=requestAnimationFrame(animate)}
-    else{frame=0;previous=0;draw(now)}
+    const moving=paint(dt);
+    if(progress!==target||moving){frame=requestAnimationFrame(animate)}
+    else{frame=0;previous=0}
   }
-  function setTarget(){
-    target=mask.length&&(hovered||pinned)?1:0;
-    if(reduced.matches){if(frame)cancelAnimationFrame(frame);frame=0;previous=0;progress=target;draw(0);return}
-    if(!frame&&(progress!==target||hovered)){previous=0;frame=requestAnimationFrame(animate)}
+  function scheduleAscii(){
+    target=particles.length&&(hovered||pinned)?1:0;
+    if(reduced.matches){if(frame)cancelAnimationFrame(frame);frame=0;previous=0;progress=target;paint(1000);return}
+    if(!frame){previous=0;frame=requestAnimationFrame(animate)}
   }
   function locate(event){
-    const box=glyphs.getBoundingClientRect();
-    pointer.x=(event.clientX-box.left)/cellWidth;
-    pointer.y=(event.clientY-box.top)/cellHeight;
+    const box=asciiSwitch.getBoundingClientRect();
+    pointer.x=event.clientX-box.left;pointer.y=event.clientY-box.top;
   }
   function reset(){
-    hovered=false;pinned=false;pointer.x=pointer.y=-999;
-    asciiSwitch.setAttribute('aria-pressed','false');setTarget();
+    hovered=false;pinned=false;pointer.x=pointer.y=-9999;
+    asciiSwitch.setAttribute('aria-pressed','false');scheduleAscii();
   }
-  function rebuild(){buildMask();setTarget()}
-  asciiSwitch.addEventListener('pointerenter',event=>{if(event.pointerType==='mouse'){if(!mask.length)buildMask();hovered=true;locate(event);setTarget()}});
-  asciiSwitch.addEventListener('pointermove',event=>{if(event.pointerType==='mouse')locate(event)});
-  asciiSwitch.addEventListener('pointerleave',event=>{if(event.pointerType==='mouse'){hovered=false;pointer.x=pointer.y=-999;setTarget()}});
+  function rebuild(){buildMask();scheduleAscii()}
+  asciiSwitch.addEventListener('pointerenter',event=>{if(event.pointerType==='mouse'){if(!particles.length)buildMask();hovered=true;locate(event);scheduleAscii()}});
+  asciiSwitch.addEventListener('pointermove',event=>{if(event.pointerType==='mouse'&&hovered){locate(event);scheduleAscii()}});
+  asciiSwitch.addEventListener('pointerleave',event=>{if(event.pointerType==='mouse'){hovered=false;pointer.x=pointer.y=-9999;scheduleAscii()}});
   asciiSwitch.addEventListener('click',event=>{
     if(event.pointerType==='mouse'||(event.detail>0&&hovered))return;
-    pinned=!pinned;asciiSwitch.setAttribute('aria-pressed',String(pinned));setTarget();
+    pinned=!pinned;asciiSwitch.setAttribute('aria-pressed',String(pinned));scheduleAscii();
   });
   asciiSwitch.addEventListener('blur',reset);
   asciiSwitch.addEventListener('pointercancel',reset);
   window.addEventListener('blur',reset);
   window.addEventListener('resize',rebuild);
   window.addEventListener('hashchange',()=>{reset();if(active==='home')requestAnimationFrame(rebuild)});
-  if(reduced.addEventListener)reduced.addEventListener('change',setTarget);
+  toggle.addEventListener('click',()=>paint(0));
+  if(reduced.addEventListener)reduced.addEventListener('change',scheduleAscii);
   rebuild();
   if(document.fonts)document.fonts.ready.then(rebuild);
 }
