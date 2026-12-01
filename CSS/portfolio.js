@@ -27,66 +27,56 @@ window.addEventListener('scroll',schedule,{passive:true});window.addEventListene
 theme(chosen || 'dark');
 route(true);
 
-// HOME: only the characters under and near the mouse react.
-// Keep the original glyph grid and restore it when the pointer leaves.
-const ascii=document.querySelector('.ascii-art pre');
-if(ascii){
-  const original=ascii.textContent;
+// HOME: readable CKH. becomes the original ASCII sphere through a glyph reveal.
+const asciiSwitch=document.querySelector('.ascii-switch');
+if(asciiSwitch){
+  const glyphs=asciiSwitch.querySelector('.ascii-glyphs');
+  const original=glyphs.textContent;
   const lines=original.split('\n');
-  const ramp=' .:-=+*#%@';
-  const pointer={x:0,y:0,inside:false};
-  let frame=0,last=0,bounds=null;
-  function locate(event){
-    bounds=ascii.getBoundingClientRect();
-    const columns=Math.max(...lines.map(line=>line.length));
-    pointer.x=(event.clientX-bounds.left)/Math.max(bounds.width,1)*columns;
-    pointer.y=(event.clientY-bounds.top)/Math.max(bounds.height,1)*lines.length;
+  const symbols='.:+-=*#%@';
+  let progress=0,target=0,frame=0,previous=0,hovered=false,pinned=false;
+  const seed=(x,y)=>{const n=Math.sin(x*127.1+y*311.7)*43758.5453;return n-Math.floor(n)};
+  function draw(now){
+    asciiSwitch.style.setProperty('--morph',String(progress));
+    if(progress<=0||progress>=1){glyphs.textContent=original;return}
+    const tick=Math.floor(now/55);
+    glyphs.textContent=lines.map((line,y)=>Array.from(line,(ch,x)=>{
+      if(ch===' ')return ' ';
+      const delay=seed(x,y)*.78;
+      if(progress<delay)return ' ';
+      if(progress<delay+.16)return symbols[Math.floor(seed(x+tick,y)*symbols.length)];
+      return ch;
+    }).join('')).join('\n');
   }
-  function animateAscii(now){
-    if(!pointer.inside||reduced.matches){frame=0;return}
-    if(now-last>=32){
-      last=now;
-      const phase=now/170;
-      ascii.textContent=lines.map((line,y)=>Array.from(line,(ch,x)=>{
-        if(ch===' ')return ch;
-        const d=Math.hypot(x-pointer.x,(y-pointer.y)*1.65);
-        const influence=Math.max(0,1-d/12);
-        if(!influence)return ch;
-        const index=ramp.indexOf(ch);
-        if(index<0)return ch;
-        const ripple=Math.sin(d*.8-phase)*influence;
-        const value=Math.max(1,Math.min(ramp.length-1,index+Math.round(ripple*3)));
-        return ramp[value];
-      }).join('')).join('\n');
-    }
-    frame=requestAnimationFrame(animateAscii);
+  function animate(now){
+    const dt=previous?Math.min(40,now-previous):16;
+    previous=now;
+    const difference=target-progress;
+    progress+=difference*Math.min(1,dt/115);
+    if(Math.abs(target-progress)<.008)progress=target;
+    draw(now);
+    if(progress!==target)frame=requestAnimationFrame(animate);
+    else{frame=0;previous=0}
   }
-  function resetAscii(){
-    pointer.inside=false;
-    if(frame)cancelAnimationFrame(frame);
-    frame=0;
-    ascii.textContent=original;
-    ascii.style.removeProperty('--tilt-x');
-    ascii.style.removeProperty('--tilt-y');
+  function setTarget(){
+    target=hovered||pinned?1:0;
+    if(reduced.matches){if(frame)cancelAnimationFrame(frame);frame=0;previous=0;progress=target;draw(0);return}
+    if(!frame){previous=0;frame=requestAnimationFrame(animate)}
   }
-  function moveAscii(event){
-    if(event.pointerType!=='mouse'||reduced.matches)return;
-    locate(event);
-    const nx=(event.clientX-bounds.left)/Math.max(bounds.width,1)*2-1;
-    const ny=(event.clientY-bounds.top)/Math.max(bounds.height,1)*2-1;
-    ascii.style.setProperty('--tilt-x',(-ny*5)+'deg');
-    ascii.style.setProperty('--tilt-y',(nx*7)+'deg');
+  function reset(){
+    hovered=false;pinned=false;
+    asciiSwitch.setAttribute('aria-pressed','false');
+    setTarget();
   }
-  ascii.addEventListener('pointerenter',event=>{
-    if(event.pointerType!=='mouse'||reduced.matches)return;
-    pointer.inside=true;
-    moveAscii(event);
-    if(!frame)frame=requestAnimationFrame(animateAscii);
+  asciiSwitch.addEventListener('pointerenter',event=>{if(event.pointerType==='mouse'){hovered=true;setTarget()}});
+  asciiSwitch.addEventListener('pointerleave',event=>{if(event.pointerType==='mouse'){hovered=false;setTarget()}});
+  asciiSwitch.addEventListener('click',event=>{
+    if(event.pointerType==='mouse'||(event.detail>0&&hovered))return;
+    pinned=!pinned;asciiSwitch.setAttribute('aria-pressed',String(pinned));setTarget();
   });
-  ascii.addEventListener('pointermove',moveAscii);
-  ascii.addEventListener('pointerleave',resetAscii);
-  ascii.addEventListener('pointercancel',resetAscii);
-  window.addEventListener('blur',resetAscii);
-  window.addEventListener('hashchange',resetAscii);
-  if(reduced.addEventListener)reduced.addEventListener('change',resetAscii);
+  asciiSwitch.addEventListener('blur',reset);
+  asciiSwitch.addEventListener('pointercancel',reset);
+  window.addEventListener('blur',reset);
+  window.addEventListener('hashchange',reset);
+  if(reduced.addEventListener)reduced.addEventListener('change',setTarget);
 }
