@@ -167,8 +167,15 @@
       if(g.spawn<=0){g.obstacles.push({x:W+10,h:Math.random()<.35?25:17});g.spawn=rand(.95,1.45)}
       for(const o of g.obstacles){
         o.x-=g.speed*dt;
-        if(!o.passed&&o.x<26){o.passed=true;g.score++}
-        if(Math.abs(o.x-29)<12&&ground-g.y>ground-o.h+4)g.over=true;
+        // Inset hitboxes follow the visible ASCII strokes rather than a center-point radius.
+        const cactus={left:o.x-3,right:o.x+3,top:ground-o.h+3,bottom:ground+3};
+        const dino=[
+          {left:23,right:37,top:ground-g.y-17,bottom:ground-g.y-8},
+          {left:20,right:31,top:ground-g.y-7,bottom:ground-g.y+5}
+        ];
+        const hit=dino.some(b=>b.left<cactus.right&&b.right>cactus.left&&b.top<cactus.bottom&&b.bottom>cactus.top);
+        if(hit){g.over=true;break}
+        if(!o.passed&&cactus.right<20){o.passed=true;g.score++}
       }
       g.obstacles=g.obstacles.filter(o=>o.x>-15);
     }
@@ -242,7 +249,7 @@
     e.preventDefault();
     if(game.over||game.won){reset(kind);return}
     if(kind===1)drag={...pointer};
-    if(kind===4&&game.y<=0)game.vy=104;
+    if(kind===4&&game.y<=0)game.vy=132;
   });
   canvas.addEventListener('pointerup',()=>{drag=null});
   canvas.addEventListener('pointerleave',stop);
