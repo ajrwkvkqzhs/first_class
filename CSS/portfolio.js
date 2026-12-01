@@ -27,7 +27,7 @@ window.addEventListener('scroll',schedule,{passive:true});window.addEventListene
 theme(chosen || 'dark');
 route(true);
 
-// HOME: sample the text silhouette, then repel individual ASCII characters from the pointer.
+// HOME: fixed-grid ASCII density field, confined to the sampled text silhouette.
 const asciiSwitch=document.querySelector('.ascii-switch');
 if(asciiSwitch){
   const word=asciiSwitch.querySelector('.ascii-word');
@@ -35,8 +35,9 @@ if(asciiSwitch){
   const ctx=glyphs.getContext('2d');
   const sampler=document.createElement('canvas');
   const sample=sampler.getContext('2d',{willReadFrequently:true});
-  const symbols='.:+*#%@0369';
-  const pointer={x:-9999,y:-9999,vx:0,vy:0,time:0};
+  // Ordered by approximate ink coverage; variation stays within each density band.
+  const bands=['.','.:','-+:','+*=','x+*','oX0','#%&','@%#'];
+  const pointer={x:-9999,y:-9999};
   let particles=[],width=0,height=0,dpr=1,cellWidth=1,cellHeight=1,glyphFont='';
   let progress=0,target=0,frame=0,previous=0,hovered=false,pinned=false;
   let lastGlyphTick=-1;
@@ -75,8 +76,7 @@ if(asciiSwitch){
       const coverage=sum/(scale*scale*255);
       if(coverage<.14)continue;
       const bx=left+(x+.5)*cellWidth,by=top+(y+.5)*cellHeight;
-      const index=Math.min(symbols.length-1,Math.round(coverage*(symbols.length-1)));
-      particles.push({bx,by,x:bx,y:by,vx:0,vy:0,delay:seed(x,y)*.65,char:symbols[index],angle:seed(x+1,y+1)*Math.PI*2});
+      particles.push({bx,by,coverage,field:0,noise:seed(x,y),delay:seed(x+3,y+7)*.28,variant:seed(x+1,y+1)});
     }
     paint(0);
   }
@@ -87,84 +87,30 @@ if(asciiSwitch){
     ctx.fillStyle=getComputedStyle(glyphs).color;
     ctx.font=glyphFont;ctx.textAlign='center';ctx.textBaseline='middle';
     const attract=root.dataset.theme==='light';
-    // Both fields persist at rest. Moving the pointer adds a short directional kick.
-    const radius=Math.max(44,Math.min(attract?156:135,width*(attract?.145:.125)));
-    const innerRadius=radius*.57;
-    const now=performance.now();
-    const tick=Math.floor(now/50);
+    const radius=Math.max(44,Math.min(145,width*.14));
+    const tick=Math.floor(performance.now()/70);
     const shuffle=hovered&&!reduced.matches&&tick!==lastGlyphTick;
     if(shuffle)lastGlyphTick=tick;
-    const speedFade=Math.exp(-Math.max(0,now-pointer.time)/95);
-    const driftX=pointer.vx*speedFade,driftY=pointer.vy*speedFade;
-    const steps=dt>0?Math.max(1,Math.ceil(dt/8)):0;
-    const h=steps?dt/steps/16.667:0;
-    const occupied=new Set();
-    // A half-cell lattice allows light-mode compression without spreading the cluster back out.
-    const grid=attract?cellWidth/2:cellWidth;
-    const origin=cellWidth/2;
-    const denseFont=Math.max(3,Math.round(cellWidth*.72))+'px '+getComputedStyle(glyphs).fontFamily;
+    const ease=reduced.matches?1:1-Math.exp(-Math.max(0,dt)/72);
     let unsettled=false;
     for(const p of particles){
-      let tx=p.bx,ty=p.by;
-      if(shuffle)p.char=symbols[Math.floor(Math.random()*symbols.length)];
-      if(hovered&&!reduced.matches){
-        const dx=p.bx-pointer.x,dy=p.by-pointer.y,d=Math.hypot(dx,dy);
-        if(d<radius){
-          const t=d/radius;
-          // Light gathers a readable cluster, rather than collapsing everything into one point.
-          const mapped=attract?d*(.20+.80*t*t*t):innerRadius+(radius-innerRadius)*t;
-          const ux=d>.01?dx/d:Math.cos(p.angle);
-          const uy=d>.01?dy/d:Math.sin(p.angle);
-          const influence=(1-t)*(1-t);
-          const drag=attract?15:23;
-          tx=pointer.x+ux*mapped+driftX*drag*influence;
-          ty=pointer.y+uy*mapped+driftY*drag*influence;
-        }
-      }
-      // Damped spring: fast sweeps leave a brief trail and a restrained overshoot.
-      if(reduced.matches){p.x=tx;p.y=ty;p.vx=p.vy=0;}
-      else for(let s=0;s<steps;s++){
-        const k=attract?.135:.16;
-        const damping=Math.pow(attract?.80:.82,h);
-        p.vx=(p.vx+(tx-p.x)*k*h)*damping;
-        p.vy=(p.vy+(ty-p.y)*k*h)*damping;
-        p.x+=p.vx*h;p.y+=p.vy*h;
-      }
-      if(Math.hypot(tx-p.x,ty-p.y)>.15||Math.hypot(p.vx,p.vy)>.15)unsettled=true;
-      else{p.x=tx;p.y=ty;p.vx=p.vy=0;}
+      // Each cell retains its original coordinates, size and silhouette coverage.
+      const d=Math.hypot(p.bx-pointer.x,p.by-pointer.y);
+      const t=hovered&&!reduced.matches?clamp(1-d/radius):0;
+      const targetField=t*t*(3-2*t)*(attract?1:-1);
+      p.field+=(targetField-p.field)*ease;
+      if(Math.abs(p.field-targetField)>.005)unsettled=true;
+      else p.field=targetField;
+      if(shuffle)p.variant=Math.random();
       if(progress<=p.delay)continue;
-      const dense=attract&&hovered&&!reduced.matches&&Math.hypot(p.bx-pointer.x,p.by-pointer.y)<radius;
-      let ix=Math.round((p.x-origin)/grid);
-      let iy=Math.round((p.y-origin)/grid);
-      if(attract&&!dense){ix=Math.round(ix/2)*2;iy=Math.round(iy/2)*2;}
-      const key=(x,y)=>x+':'+y;
-      // Avoid drawing several characters on the same grid cell. Use nearby free cells
-      // for the compact cluster; discard only visual overlaps, never the particle itself.
-      if(occupied.has(key(ix,iy))){
-        let found=false;
-        for(let ring=1;ring<=2&&!found;ring++){
-          const candidates=[];
-          for(let y=-ring;y<=ring;y++)for(let x=-ring;x<=ring;x++){
-            if(Math.max(Math.abs(x),Math.abs(y))!==ring)continue;
-            const cx=ix+x,cy=iy+y;
-            if(occupied.has(key(cx,cy)))continue;
-            const px=origin+cx*grid,py=origin+cy*grid;
-            if(px<0||px>width||py<0||py>height)continue;
-            // Preserve the dark cursor hole when redistributing crowded cells.
-            if(hovered&&!attract&&!reduced.matches&&Math.hypot(px-pointer.x,py-pointer.y)<innerRadius-cellWidth)continue;
-            candidates.push({cx,cy,d:(px-p.x)**2+(py-p.y)**2});
-          }
-          if(candidates.length){
-            candidates.sort((a,b)=>a.d-b.d);
-            ix=candidates[0].cx;iy=candidates[0].cy;found=true;
-          }
-        }
-        if(!found)continue;
-      }
-      occupied.add(key(ix,iy));
-      ctx.globalAlpha=Math.min(1,(progress-p.delay)/.24);
-      ctx.font=dense?denseFont:glyphFont;
-      ctx.fillText(p.char,origin+ix*grid,origin+iy*grid);
+      const baseline=.36+.22*p.coverage+.12*(p.noise-.5);
+      // Light increases ink coverage; dark changes to sparse glyphs without displacement.
+      const density=clamp(baseline+(p.field>0?.48:.46)*p.field);
+      const band=bands[Math.min(bands.length-1,Math.floor(density*bands.length))];
+      const char=band[Math.min(band.length-1,Math.floor(p.variant*band.length))];
+      const reveal=clamp((progress-p.delay)/.30);
+      ctx.globalAlpha=reveal*(.48+.52*p.coverage)*(p.field<0?1+.35*p.field:1);
+      ctx.fillText(char,p.bx,p.by);
     }
     ctx.globalAlpha=1;return unsettled;
   }
@@ -183,22 +129,16 @@ if(asciiSwitch){
   }
   function locate(event){
     const box=asciiSwitch.getBoundingClientRect();
-    const x=event.clientX-box.left,y=event.clientY-box.top;
-    const now=performance.now(),dt=Math.max(8,now-pointer.time);
-    if(pointer.time&&dt<180&&pointer.x>-999){
-      pointer.vx=Math.max(-2.4,Math.min(2.4,(x-pointer.x)/dt));
-      pointer.vy=Math.max(-2.4,Math.min(2.4,(y-pointer.y)/dt));
-    }else{pointer.vx=pointer.vy=0;}
-    pointer.x=x;pointer.y=y;pointer.time=now;
+    pointer.x=event.clientX-box.left;pointer.y=event.clientY-box.top;
   }
   function reset(){
-    hovered=false;pinned=false;pointer.x=pointer.y=-9999;pointer.vx=pointer.vy=0;pointer.time=0;
+    hovered=false;pinned=false;pointer.x=pointer.y=-9999;
     asciiSwitch.setAttribute('aria-pressed','false');scheduleAscii();
   }
   function rebuild(){buildMask();scheduleAscii()}
   asciiSwitch.addEventListener('pointerenter',event=>{if(event.pointerType==='mouse'){if(!particles.length)buildMask();hovered=true;locate(event);scheduleAscii()}});
   asciiSwitch.addEventListener('pointermove',event=>{if(event.pointerType==='mouse'&&hovered){locate(event);scheduleAscii()}});
-  asciiSwitch.addEventListener('pointerleave',event=>{if(event.pointerType==='mouse'){hovered=false;pointer.x=pointer.y=-9999;pointer.vx=pointer.vy=0;pointer.time=0;scheduleAscii()}});
+  asciiSwitch.addEventListener('pointerleave',event=>{if(event.pointerType==='mouse'){hovered=false;pointer.x=pointer.y=-9999;scheduleAscii()}});
   asciiSwitch.addEventListener('click',event=>{
     if(event.pointerType==='mouse'||(event.detail>0&&hovered))return;
     pinned=!pinned;asciiSwitch.setAttribute('aria-pressed',String(pinned));scheduleAscii();
