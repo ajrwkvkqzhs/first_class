@@ -29,11 +29,11 @@ window.PortfolioWorksMotion=(()=>{
   function circuit(canvas){
     const ctx=canvas.getContext('2d');
     if(!ctx)return ()=>{};
-    const C=116,R=40,cw=9,ch=14,chars=' .:-=+*#%@';
+    const C=174,R=56,cw=6,ch=10,chars=' .:-=+*#%@';
     const depth=new Float32Array(C*R),glyph=new Uint8Array(C*R);
     let rx=0,ry=0,rz=0,scale=33,lastFrame=-1,lastTheme='';
-    const colors=Array.from({length:10},(_,g)=>'rgb('+Math.min(255,90+g*18)+','+Math.min(255,90+g*18)+','+Math.min(255,90+g*18)+')');
-    const lightColors=Array.from({length:10},(_,g)=>'rgb('+Math.max(15,190-g*19)+','+Math.max(15,190-g*19)+','+Math.max(15,190-g*19)+')');
+    const colors=Array.from({length:10},(_,g)=>'rgb('+Math.min(255,55+g*22)+','+Math.min(255,55+g*22)+','+Math.min(255,55+g*22)+')');
+    const lightColors=Array.from({length:10},(_,g)=>'rgb('+Math.max(15,216-g*22)+','+Math.max(15,216-g*22)+','+Math.max(15,216-g*22)+')');
     function project(v){
       let [x,y,z]=v,a=Math.cos(rx),b=Math.sin(rx);
       [y,z]=[y*a-z*b,y*b+z*a];a=Math.cos(ry);b=Math.sin(ry);
@@ -67,25 +67,79 @@ window.PortfolioWorksMotion=(()=>{
       [[.8,1.1,0],[1.6,1.1,0],[1.6,2.9,0],[4.6,2.9,0]],
       [[-1.1,-1.7,0],[-1.1,-2.65,0],[.6,-2.65,0],[.6,-3.1,0]]
     ];
+    // Physical silhouette follows the Pi 4B: 85:56 board, GPIO, three tall I/O housings,
+    // four mounting holes, USB-C, dual micro-HDMI and audio along the long edge.
+    function panel(points,tone,edge=0){
+      const p=points.map(project);
+      for(let i=1;i<p.length-1;i++)tri(p[0],p[i],p[i+1],tone);
+      if(edge)for(let i=0;i<p.length;i++)line(p[i],p[(i+1)%p.length],edge);
+    }
+    function circle(x,y,z,r,tone,edge){
+      const pts=Array.from({length:24},(_,i)=>[x+r*Math.cos(i*Math.PI/12),y+r*Math.sin(i*Math.PI/12),z]);
+      panel(pts,tone,edge);
+    }
+    function socket(x,y,z,w,h,lan){
+      // Open connector mouths on the right-facing plane; contrasting interior.
+      const a=x+.035;
+      panel([[a,y-w/2,z-h/2],[a,y+w/2,z-h/2],[a,y+w/2,z+h/2],[a,y-w/2,z+h/2]],9,9);
+      const b=a+.018;
+      panel([[b,y-w/2+.13,z-h/2+.13],[b,y+w/2-.13,z-h/2+.13],[b,y+w/2-.13,z+h/2-.13],[b,y-w/2+.13,z+h/2-.13]],0,4);
+      if(lan){for(let j=0;j<8;j++)trace([[b+.02,y-w*.33+j*w*.093,z+h*.25],[b+.02,y-w*.33+j*w*.093,z+h*.42]],7)}
+      else {panel([[b+.02,y-w*.40,z-.085],[b+.02,y+w*.40,z-.085],[b+.02,y+w*.40,z+.085],[b+.02,y-w*.40,z+.085]],5);}
+    }
+    function bottomSocket(x,w,z,h){
+      const y=4.67;
+      panel([[x-w/2,y,z-h/2],[x+w/2,y,z-h/2],[x+w/2,y,z+h/2],[x-w/2,y,z+h/2]],9,9);
+      panel([[x-w*.40,y+.02,z-h*.28],[x+w*.40,y+.02,z-h*.28],[x+w*.40,y+.02,z+h*.28],[x-w*.40,y+.02,z+h*.28]],0,5);
+    }
     function board(age){
-      const p=smooth(age/3.8),spread=(1-p)*3.6;
-      rx=-.68+.31*Math.sin(age*.56);ry=.48*Math.sin(age*.47+.7);rz=-.13;scale=33;
-      box(0,0,-.3,13.8,9,.27,2,6);
-      box(-.95,.15,.35+spread,3.25,3.25,.45,5,8);box(-.95,.15,.65+spread,2.58,2.58,.12,7,8);
-      for(let i=0;i<9;i++){const a=-2.25+i*.325;box(a,-1.63,.20+spread*.4,.13,.53,.10,7,0);box(a,1.93,.20+spread*.4,.13,.53,.10,7,0);box(-2.76,a+1.1,.20+spread*.4,.52,.13,.10,7,0);box(.86,a+1.1,.20+spread*.4,.52,.13,.10,7,0)}
-      box(2.65,.2,.3+spread*.7,2.1,2.5,.42,4,7);
-      for(let i=0;i<2;i++){box(5.7,-1.72+i*3.1,.60+spread*.5,2.25,2.60,1.5,6,8);box(6.84,-1.72+i*3.1,.62+spread*.5,.08,1.85,.95,1,7)}
-      box(-.1,-3.60,.35+spread*.55,9.4,.90,.43,3,6);
-      for(let i=0;i<20;i++){box(-4.35+i*.45,-3.79,.68+spread*.55,.14,.14,.24,8,0);box(-4.35+i*.45,-3.37,.68+spread*.55,.14,.14,.24,8,0)}
-      for(let i=0;i<3;i++)box(-4.7+i*1.2,2.95,.27+spread*.38,.83,1.14,.30,5,6);
-      routes.forEach((pts,i)=>{trace(pts,5);if(age>3.1){const t=((age-3.1)*.64+i*.27)%1*(pts.length-1),k=Math.min(pts.length-2,Math.floor(t)),f=t-k,q=pts[k].map((v,j)=>lerp(v,pts[k+1][j],f));q[2]+=.12;const a=project(q);dot(a[0],a[1],a[2]+.08,9);dot(a[0]+1,a[1],a[2]+.08,8)}});
+      const p=smooth(age/2.6),spread=(1-p)*1.25;
+      // Hold a readable three-quarter view, with a small rotation rather than turning edge-on.
+      rx=.43+.09*Math.sin(age*.67);ry=-.42+.10*Math.sin(age*.58);rz=-.12;scale=49;
+      box(0,0,-.22,13.8,9.09,.32,1,8);
+      // Rounded mounting-hole rings, inset into the four mounting positions.
+      for(const x of [-6.30,3.11])for(const y of [-3.98,3.98]){
+        circle(x,y,-.044,.36,7,8);circle(x,y,-.021,.21,0,4);
+      }
+      const lift=spread*.32;
+      // CPU metal heat spreader and adjacent RAM, dark separation on the PCB.
+      box(-1.62,-.03,.17+spread,2.55,2.55,.38,3,8);
+      box(-1.62,-.03,.405+spread,2.22,2.22,.09,6,8);
+      box(.95,-.03,.16+lift,2.05,1.85,.33,2,6);
+      for(let i=0;i<8;i++){const a=-2.60+i*.28;box(a,-1.42,.07+lift,.13,.32,.12,6,0);box(a,1.37,.07+lift,.13,.32,.12,6,0)}
+      // GPIO two rows of twenty raised pins on the upper long edge.
+      box(-.94,-3.76,.16+lift,8.32,.9,.35,2,6);
+      for(let i=0;i<20;i++){const x=-4.88+i*.415;for(const y of [-3.97,-3.55])box(x,y,.50+lift,.14,.14,.52,7,9)}
+      // Two double USB-A stacks and one RJ45 housing on the short edge.
+      const portLift=spread*.52;
+      for(const y of [-2.85,.04]){
+        box(5.79,y,1.16+portLift,2.68,2.32,2.36,5,8);
+        socket(7.13,y,.62+portLift,1.97,.83,false);
+        socket(7.13,y,1.72+portLift,1.97,.83,false);
+        trace([[7.15,y-1.12,1.17+portLift],[7.15,y+1.12,1.17+portLift]],8);
+      }
+      box(5.66,3.08,1.18+portLift,2.94,2.54,2.40,5,8);
+      socket(7.13,3.08,1.16+portLift,2.13,1.87,true);
+      // Power and display connectors on the front long edge.
+      for(const [x,w,h] of [[-4.77,1.38,.58],[-2.91,1.05,.49],[-1.27,1.05,.49]]){
+        box(x,4.02,h/2+lift,w,1.27,h,5,8);bottomSocket(x,w,h/2+lift,h);
+      }
+      box(.66,3.93,.43+lift,1.35,1.45,.9,3,7);bottomSocket(.66,1.22,.43+lift,.8);
+      // CSI and DSI ribbon connectors, wireless shield and USB controller.
+      box(-5.85,-.7,.14+lift,.49,2.8,.32,5,7);
+      box(2.45,1.67,.14+lift,.48,2.30,.32,5,7);
+      box(-4.56,-2.19,.14+lift,1.30,1.21,.32,6,8);
+      box(3.35,-.48,.14+lift,1.16,1.16,.32,3,6);
+      for(const [x,y] of [[-3.8,1.5],[-3.5,2.2],[-.2,2.5],[1.5,-2.2],[2.7,-1.9],[-4.6,2.9],[-3.8,-2.4]])box(x,y,.04,.30,.42,.14,4,6);
+      // Quiet PCB traces with a bright moving signal, never competing with the silhouette.
+      routes.forEach((pts,i)=>{trace(pts,3);if(age>2.6){const t=((age-2.6)*.64+i*.27)%1*(pts.length-1),k=Math.min(pts.length-2,Math.floor(t)),f=t-k,q=pts[k].map((v,j)=>lerp(v,pts[k+1][j],f));q[2]+=.12;const a=project(q);dot(a[0],a[1],a[2]+.08,9);dot(a[0]+1,a[1],a[2]+.08,8)}});
     }
     return (age,still)=>{
       const theme=document.documentElement.dataset.theme,frame=Math.floor((still?5:age)*30);
       if(frame===lastFrame&&theme===lastTheme)return;
       lastFrame=frame;lastTheme=theme;
       depth.fill(-1e9);glyph.fill(0);board(frame/30);
-      ctx.clearRect(0,0,canvas.width,canvas.height);ctx.font='14px monospace';ctx.textBaseline='middle';ctx.textAlign='center';
+      ctx.clearRect(0,0,canvas.width,canvas.height);ctx.font='10px monospace';ctx.textBaseline='middle';ctx.textAlign='center';
       const palette=theme==='light'?lightColors:colors;
       for(let y=0;y<R;y++)for(let x=0;x<C;x++){const g=glyph[y*C+x];if(!g)continue;ctx.fillStyle=palette[g];ctx.fillText(chars[g],x*cw+cw/2,y*ch+ch/2)}
     };
