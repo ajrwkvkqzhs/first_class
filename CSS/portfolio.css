@@ -120,8 +120,6 @@ main{flex:1;min-width:0}
 .home-page .selected-works h2{font-size:17px;margin-bottom:6px}
 .home-page .selected-link{font-size:21px;padding:17px 0;gap:12px}
 .home-page .selected-link span{font-size:23px}
-.site-shell:has(.home-page:not([hidden])) .site-footer{margin-top:24px;padding:20px 0 14px;font-size:14px}
-.site-shell:has(.home-page:not([hidden])) .site-footer span{font-size:12px}
 @media(max-width:700px){
   .home-page .home-hero{padding-bottom:20px}
   .home-page .selected-works{padding-top:14px}
@@ -152,7 +150,6 @@ main{flex:1;min-width:0}
 .home-page .selected-works h2{font-size:17px;margin-bottom:18px}
 .home-page .selected-link{font-size:20px;padding:25px 0;gap:24px}
 .home-page .selected-link span{font-size:22px}
-.site-shell:has(.home-page:not([hidden])) .site-footer{margin-top:72px;padding:28px 0 20px}
 .profile{grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:clamp(40px,7vw,96px);padding-bottom:var(--section-space)}
 .profile-copy{gap:24px}
 .profile-copy p{font-size:20px;line-height:1.75;max-width:540px}
@@ -207,7 +204,6 @@ main{flex:1;min-width:0}
   .home-page .selected-works h2{font-size:15px;margin-bottom:10px}
   .home-page .selected-link{font-size:17px;padding:20px 0;gap:14px}
   .home-page .selected-link span{font-size:20px}
-  .site-shell:has(.home-page:not([hidden])) .site-footer{margin-top:44px;padding:24px 0 14px}
   .profile{grid-template-columns:1fr;gap:36px;padding-bottom:48px}
   .profile-copy{gap:18px}
   .profile-copy p{font-size:18px}
@@ -246,21 +242,17 @@ main{flex:1;min-width:0}
 .home-page .home-index-links a{display:inline-flex;align-items:baseline;justify-content:flex-start;gap:6px;max-width:100%;padding:2px 0;border:0;font-size:15px;font-weight:400;line-height:1.5}
 .home-page .home-index-links a span{font-size:12px;color:var(--muted)}
 .home-page .home-index-links a:hover{color:var(--fg);text-decoration:underline;text-underline-offset:3px}
-.site-shell:has(.home-page:not([hidden])) .site-footer{margin-top:32px;padding:16px 0 8px}
-.site-shell:has(.home-page:not([hidden])){padding-bottom:20px}
 @media(max-width:700px){
   .home-page{padding-top:18px}
   .home-page .home-hero{padding-bottom:22px}
   .home-page .ascii-art{height:clamp(160px,31svh,260px)}
   .home-index{gap:18px}
   .home-page .home-index-group h2,.home-page .home-index-links a{font-size:14px}
-  .site-shell:has(.home-page:not([hidden])) .site-footer{margin-top:24px;padding:16px 0 8px}
 }
 @media(max-height:650px) and (min-width:701px){
   .home-page .ascii-art{height:clamp(170px,32vh,235px)}
   .home-page .home-hero{padding-bottom:16px}
   .home-index{gap:12px}
-  .site-shell:has(.home-page:not([hidden])) .site-footer{margin-top:20px}
 }
 
 /* Two-line greeting; retain room for the index in the first viewport. */
@@ -279,10 +271,6 @@ main{flex:1;min-width:0}
 
 /* Single-screen editorial pages: use available viewport height, never clip content.
    WORKS retains document scrolling for its existing scroll-driven pictograms. */
-.site-shell:has(.page:not(.works-page):not(.home-page):not([hidden])){padding-bottom:clamp(10px,1.8vh,20px)}
-.site-shell:has(.page:not(.works-page):not(.home-page):not([hidden])) .site-header{min-height:clamp(66px,10vh,96px)}
-.site-shell:has(.page:not(.works-page):not(.home-page):not([hidden])) .site-footer{margin-top:clamp(14px,2.6vh,26px);padding:12px 0 5px;font-size:14px}
-.site-shell:has(.page:not(.works-page):not(.home-page):not([hidden])) .site-footer span{font-size:12px}
 .page:not(.works-page):not(.home-page){padding-top:clamp(20px,4vh,40px)}
 .page:not(.works-page):not(.home-page) .page-heading{padding:0;margin:0 0 clamp(22px,3.7vh,36px);gap:8px}
 .page:not(.works-page):not(.home-page) .page-heading h1{font-size:clamp(42px,7.5vh,70px)}
@@ -341,7 +329,6 @@ main{flex:1;min-width:0}
   .about-page .skills div{grid-template-columns:1fr;gap:3px}
 }
 @media(max-width:700px){
-  .site-shell:has(.page:not(.works-page):not(.home-page):not([hidden])) .site-header{min-height:92px;padding:12px 0;gap:4px}
   .page:not(.works-page):not(.home-page){padding-top:20px}
   .page:not(.works-page):not(.home-page) .page-heading{margin-bottom:18px}
   .page:not(.works-page):not(.home-page) .page-heading h1{font-size:42px}
@@ -383,3 +370,31 @@ main{flex:1;min-width:0}
   .lab-page .entry h3{font-size:17px}
   .lab-page .archive{padding-top:10px}
 }
+
+/* Shared layout contract — route changes must not move the common UI. */
+html{scrollbar-gutter:stable both-edges}
+.site-shell{padding-bottom:20px}
+.site-header{min-height:112px;flex-shrink:0}
+.site-header nav a{display:grid;justify-items:center;align-items:center}
+.site-header nav a::after{content:attr(data-label);font-weight:700;grid-area:1/1;visibility:hidden;pointer-events:none;white-space:nowrap}
+.site-header nav a>span{grid-area:1/1}
+.site-footer{flex-shrink:0;margin-top:32px;padding:16px 0 8px;font-size:14px}
+.site-footer span{font-size:12px}
+/* Every subpage uses the same heading, regardless of its content or scroll behavior. */
+.page:not(.home-page){padding-top:clamp(20px,4vh,40px)}
+.page:not(.home-page) .page-heading{padding:0;margin:0 0 clamp(22px,3.7vh,36px);gap:8px}
+.page:not(.home-page) .page-heading h1{font-size:clamp(42px,7.5vh,70px);line-height:1.15;letter-spacing:-.035em}
+.page:not(.home-page) .page-heading p{font-size:17px;line-height:1.5}
+@media(max-width:700px){
+  .site-header{min-height:112px;padding:20px 0;gap:10px}
+  .site-footer{margin-top:24px}
+  .page:not(.home-page){padding-top:20px}
+  .page:not(.home-page) .page-heading{margin-bottom:18px}
+  .page:not(.home-page) .page-heading h1{font-size:42px}
+  .page:not(.home-page) .page-heading p{font-size:15px}
+}
+@media(max-height:680px) and (min-width:701px){
+  .page:not(.home-page){padding-top:16px}
+  .page:not(.home-page) .page-heading{margin-bottom:16px}
+}
+@media(max-height:650px) and (min-width:701px){.site-footer{margin-top:20px}}
