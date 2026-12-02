@@ -281,7 +281,7 @@
     if(inside&&blend>.8)update(game,dt);
     const style=getComputedStyle(document.documentElement);color=style.getPropertyValue('--art').trim()||'#ddd';
     ctx.clearRect(0,0,W,H);ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=color;
-    ctx.globalAlpha=1-blend;wave(clock);
+    ctx.globalAlpha=(1-blend)*.20;wave(clock);
     if(blend>0){
       ctx.globalAlpha=blend;drawGame(game);
       for(const p of bursts){glyph(p.x,p.y,p.char,9,clamp(p.life*3,0,1));p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt}
