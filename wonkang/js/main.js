@@ -386,6 +386,8 @@ detailDialog.addEventListener('click', (event) => {
 });
 detailDialog.addEventListener('close', () => {
     document.body.classList.remove('dialog-open');
+    detailDialog.classList.remove('is-certificate-zoomed');
+    detailDialog.style.removeProperty('--certificate-dialog-width');
     if (dialogTrigger && document.contains(dialogTrigger)) dialogTrigger.focus({ preventScroll: true });
 });
 
@@ -462,9 +464,57 @@ certificateList.addEventListener('pointerleave', () => {
 certificates.forEach((card, index) => {
     card.addEventListener('click', () => {
         selectCertificate(card, false);
-        const image = card.querySelector('img').cloneNode();
+        const source = card.querySelector('img');
+        const image = new Image();
+        image.alt = source.alt;
+        image.src = source.currentSrc || source.src;
         image.loading = 'eager';
-        showDetail(image.alt, [image], card, true);
+
+        // Fit the full document first. Zoom only the image, never the page or dialog.
+        const viewport = document.createElement('div');
+        viewport.className = 'certificate-dialog__viewport';
+        const zoom = document.createElement('button');
+        zoom.type = 'button';
+        zoom.className = 'certificate-dialog__zoom';
+        zoom.setAttribute('aria-label', '인증서 이미지 확대');
+        zoom.setAttribute('aria-pressed', 'false');
+        zoom.append(image);
+        viewport.append(zoom);
+        showDetail(image.alt, [viewport], card, true);
+
+        function resetZoom() {
+            detailDialog.classList.remove('is-certificate-zoomed');
+            detailDialog.style.removeProperty('--certificate-dialog-width');
+            zoom.style.removeProperty('--certificate-zoom-width');
+            zoom.setAttribute('aria-pressed', 'false');
+            zoom.setAttribute('aria-label', '인증서 이미지 확대');
+            viewport.scrollTo(0, 0);
+        }
+
+        zoom.addEventListener('click', (event) => {
+            if (detailDialog.classList.contains('is-certificate-zoomed')) {
+                resetZoom();
+                return;
+            }
+            if (!image.complete || !image.naturalWidth) return;
+            const before = image.getBoundingClientRect();
+            if (!before.width || !before.height) return;
+            const clamp = value => Math.max(0, Math.min(1, value));
+            const x = event.detail === 0 ? .5 : clamp((event.clientX - before.left) / before.width);
+            const y = event.detail === 0 ? .5 : clamp((event.clientY - before.top) / before.height);
+            detailDialog.style.setProperty('--certificate-dialog-width', detailDialog.getBoundingClientRect().width + 'px');
+            zoom.style.setProperty('--certificate-zoom-width', before.width * 2 + 'px');
+            detailDialog.classList.add('is-certificate-zoomed');
+            zoom.setAttribute('aria-pressed', 'true');
+            zoom.setAttribute('aria-label', '인증서 이미지 확대 취소');
+            const after = image.getBoundingClientRect();
+            const view = viewport.getBoundingClientRect();
+            viewport.scrollTo({
+                left: viewport.scrollLeft + after.left - view.left + x * after.width - viewport.clientWidth / 2,
+                top: viewport.scrollTop + after.top - view.top + y * after.height - viewport.clientHeight / 2,
+                behavior: 'instant',
+            });
+        });
     });
     card.addEventListener('keydown', (event) => {
         let next;
