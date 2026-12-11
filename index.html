@@ -72,8 +72,25 @@
       const panel = document.getElementById('works-harness-connect');
       const status = document.getElementById('works-harness-status');
       const retry = document.getElementById('works-harness-retry');
-      let ticket = /^#works\?join=([a-f0-9]{64})$/.exec(location.hash)?.[1];
-      if (ticket) history.replaceState(history.state, '', '#works');
+      const pendingKey = 'make-harness-pending-link';
+      const incoming = /^#works\?join=([a-f0-9]{64})$/.exec(location.hash)?.[1];
+      let pending;
+      const clearPending = () => {
+        pending = undefined;
+        try { sessionStorage.removeItem(pendingKey); } catch {}
+      };
+      if (incoming) {
+        pending = {ticket:incoming,expires:Date.now()+5*60*1000};
+        try { sessionStorage.setItem(pendingKey,JSON.stringify(pending)); } catch {}
+        history.replaceState(history.state, '', '#works');
+      } else {
+        try { pending = JSON.parse(sessionStorage.getItem(pendingKey) || 'null'); } catch {}
+      }
+      function pendingTicket() {
+        if (pending && /^[a-f0-9]{64}$/.test(pending.ticket) && pending.expires > Date.now()) return pending.ticket;
+        clearPending();
+        return undefined;
+      }
       let loaded = false, ready = false, timer;
       const theme = () => frame.contentWindow?.postMessage({type:'make-harness-theme',theme:document.documentElement.dataset.theme || 'dark'},origin);
       function connect(force) {
@@ -103,14 +120,19 @@
           panel.hidden = true;
           retry.disabled = false;
           theme();
-          if (ticket) {
-            frame.contentWindow.postMessage({type:'make-harness-join',ticket},origin);
-            ticket = undefined;
-          }
+          const ticket = pendingTicket();
+          if (ticket) frame.contentWindow.postMessage({type:'make-harness-join',ticket},origin);
+        }
+        if (event.data.type === 'make-harness-join-expired' && ready) {
+          clearPending();
+          panel.hidden = false;
+          status.textContent = '연결 시간이 지났습니다. 본컴의 ‘노트북 하네스’를 다시 실행하세요.';
         }
         if (event.data.type === 'make-harness-state' && ready && Number.isFinite(event.data.height)) {
           frame.style.height = Math.max(270, Math.min(3600, event.data.height + 8)) + 'px';
           if (event.data.connected) {
+            clearPending();
+            panel.hidden = true;
             try { localStorage.setItem('make-harness-visited','1'); } catch {}
           }
         }
@@ -126,7 +148,9 @@
         let visited = false, permission;
         try { visited = localStorage.getItem('make-harness-visited') === '1'; } catch {}
         try { permission = (await navigator.permissions.query({name:'loopback-network'})).state; } catch {}
-        if (location.hash === '#works' && (permission === 'granted' || (visited && permission === undefined))) connect(false);
+        if (location.hash !== '#works') return;
+        if (permission === 'granted' || (visited && permission === undefined)) connect(false);
+        else if (pendingTicket()) status.textContent = '본컴 연결 준비 완료 · 작업실 연결을 눌러 브라우저 권한을 확인하세요.';
       }
       window.addEventListener('hashchange', restoreConnection);
       void restoreConnection();
