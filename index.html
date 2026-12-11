@@ -43,9 +43,96 @@
 <section class="page works-page" id="works" data-page="works" hidden>
 <div class="page-heading">
 <h1 tabindex="-1">Works.</h1>
-<p><a href="http://127.0.0.1:17844/harness/" target="_blank" rel="noopener noreferrer"><strong>노트북 하네스 열기</strong> <span aria-hidden="true">↗</span></a></p>
-<p>본컴 바탕 화면의 ‘노트북 하네스’로 연결한 뒤 이용할 수 있습니다.</p>
 </div>
+<section id="works-harness" aria-label="노트북 하네스">
+  <style>
+    html[data-route="works"],html[data-route="works"] body{overflow:auto}
+    html[data-route="works"] .site-shell{height:auto;min-height:100dvh}
+    html[data-route="works"] .works-page{display:block;scroll-margin-top:125px}
+    html[data-route="works"] .works-page .page-heading{margin-bottom:12px}
+    html[data-route="works"] .works-stage{height:clamp(300px,62vh,680px)}
+    #works-harness{margin-bottom:32px;border-block:1px solid var(--line)}
+    #works-harness-frame{display:block;width:100%;height:350px;border:0}
+    #works-harness-connect{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px}
+    #works-harness-connect p{font-size:15px;color:var(--muted)}
+    #works-harness-connect button{border:1px solid var(--line);background:transparent;color:var(--fg);padding:8px 12px;font:inherit;cursor:pointer}
+    #works-harness [hidden]{display:none!important}
+  </style>
+  <div id="works-harness-connect">
+    <p id="works-harness-status" role="status">노트북 하네스 · 본컴에서 연결</p>
+    <button id="works-harness-retry" type="button">작업실 연결</button>
+  </div>
+  <iframe id="works-harness-frame" title="노트북 하네스 작업실" allow="loopback-network" sandbox="allow-scripts allow-same-origin allow-forms"
+    referrerpolicy="no-referrer" hidden></iframe>
+  <script>
+    (() => {
+      const origin = 'http://127.0.0.1:17844';
+      const area = document.getElementById('works-harness');
+      const frame = document.getElementById('works-harness-frame');
+      const panel = document.getElementById('works-harness-connect');
+      const status = document.getElementById('works-harness-status');
+      const retry = document.getElementById('works-harness-retry');
+      let ticket = /^#works\?join=([a-f0-9]{64})$/.exec(location.hash)?.[1];
+      if (ticket) history.replaceState(history.state, '', '#works');
+      let loaded = false, ready = false, timer;
+      const theme = () => frame.contentWindow?.postMessage({type:'make-harness-theme',theme:document.documentElement.dataset.theme || 'dark'},origin);
+      function connect(force) {
+        if (loaded && !force) return;
+        loaded = true;
+        ready = false;
+        frame.hidden = true;
+        panel.hidden = false;
+        retry.disabled = true;
+        status.textContent = '노트북 작업실 연결 중';
+        if (force) frame.removeAttribute('src');
+        frame.src = origin + '/harness/embed/';
+        clearTimeout(timer);
+        timer = setTimeout(() => {
+          if (ready) return;
+          status.textContent = '본컴의 ‘노트북 하네스’를 실행하고 브라우저의 로컬 연결을 허용한 뒤 다시 연결하세요.';
+          retry.disabled = false;
+          loaded = false;
+        }, 9000);
+      }
+      window.addEventListener('message', event => {
+        if (event.origin !== origin || event.source !== frame.contentWindow || !event.data) return;
+        if (event.data.type === 'make-harness-ready') {
+          ready = true;
+          clearTimeout(timer);
+          frame.hidden = false;
+          panel.hidden = true;
+          retry.disabled = false;
+          theme();
+          if (ticket) {
+            frame.contentWindow.postMessage({type:'make-harness-join',ticket},origin);
+            ticket = undefined;
+          }
+        }
+        if (event.data.type === 'make-harness-state' && ready && Number.isFinite(event.data.height)) {
+          frame.style.height = Math.max(270, Math.min(3600, event.data.height + 8)) + 'px';
+          if (event.data.connected) {
+            try { localStorage.setItem('make-harness-visited','1'); } catch {}
+          }
+        }
+      });
+      retry.addEventListener('click', () => connect(true));
+      document.querySelector('[data-nav="works"]').addEventListener('click', () => connect(false));
+      area.closest('#works').addEventListener('wheel', event => {
+        if (!event.target.closest('.works-stage')) event.stopImmediatePropagation();
+      }, {passive:true});
+      new MutationObserver(theme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+      async function restoreConnection() {
+        if (location.hash !== '#works' || loaded) return;
+        let visited = false, permission;
+        try { visited = localStorage.getItem('make-harness-visited') === '1'; } catch {}
+        try { permission = (await navigator.permissions.query({name:'loopback-network'})).state; } catch {}
+        if (location.hash === '#works' && (permission === 'granted' || (visited && permission === undefined))) connect(false);
+      }
+      window.addEventListener('hashchange', restoreConnection);
+      void restoreConnection();
+    })();
+  </script>
+</section>
 <div class="works-stage" tabindex="0" aria-label="프로젝트 모션 무대. 스크롤 또는 방향키로 재생">
 <article class="work-project" data-work-scene="0"><div class="project-feature"><div class="motion-graphic motion-website">
 <svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" viewBox="0 0 800 500" aria-hidden="true" focusable="false">
