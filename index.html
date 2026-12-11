@@ -50,7 +50,7 @@
     html[data-route="works"] .site-shell{height:auto;min-height:100dvh}
     html[data-route="works"] .works-page{display:block;scroll-margin-top:125px}
     html[data-route="works"] .works-page .page-heading{margin-bottom:12px}
-    html[data-route="works"] .works-stage{height:clamp(300px,62vh,680px)}
+    html[data-route="works"] .works-stage,html[data-route="works"] .works-controls,html[data-route="works"] .personal-projects{display:none}
     #works-harness{margin-bottom:32px;border-block:1px solid var(--line)}
     #works-harness-frame{display:block;width:100%;height:350px;border:0}
     #works-harness-connect{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px}
@@ -139,9 +139,7 @@
       });
       retry.addEventListener('click', () => connect(true));
       document.querySelector('[data-nav="works"]').addEventListener('click', () => connect(false));
-      area.closest('#works').addEventListener('wheel', event => {
-        if (!event.target.closest('.works-stage')) event.stopImmediatePropagation();
-      }, {passive:true});
+      area.closest('#works').addEventListener('wheel', event => event.stopImmediatePropagation(), {capture:true,passive:true});
       new MutationObserver(theme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
       async function restoreConnection() {
         if (location.hash !== '#works' || loaded) return;
