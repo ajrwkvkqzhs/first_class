@@ -238,8 +238,6 @@ if(asciiSwitch){
   let particles=[],width=0,height=0,dpr=1,cellWidth=1,cellHeight=1,glyphFont='';
   let progress=0,target=0,frame=0,previous=0,hovered=false,pinned=false;
   let lastPointerMove=-Infinity,lastGlyphTick=-1;
-  // The code wrapper shares the same fade as the text/canvas instead of lagging behind it.
-  for(const part of [prefix,suffix])part.style.transition='none';
   const seed=(x,y)=>{const n=Math.sin(x*127.1+y*311.7)*43758.5453;return n-Math.floor(n)};
   function buildMask(){
     if(!ctx||!sample)return;
@@ -284,66 +282,60 @@ if(asciiSwitch){
       if(coverage<.14)continue;
       const bx=left+(x+.5)*cellWidth,by=top+(y+.5)*cellHeight;
       const index=Math.min(symbols.length-1,Math.round(coverage*(symbols.length-1)));
-      particles.push({bx,by,x:bx,y:by,vx:0,vy:0,char:symbols[index],baseChar:symbols[index],phase:seed(x+3,y+7),angle:seed(x+1,y+1)*Math.PI*2});
+      particles.push({bx,by,x:bx,y:by,vx:0,vy:0,char:symbols[index],angle:seed(x+1,y+1)*Math.PI*2});
     }
     paint(0);
   }
   function paint(dt){
     asciiSwitch.style.setProperty('--morph',String(progress));
-    for(const part of [prefix,suffix])part.style.opacity=String(1-progress);
     if(!ctx||!width||!height)return false;
     ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,width,height);
     ctx.fillStyle=getComputedStyle(glyphs).color;
     ctx.font=glyphFont;ctx.textAlign='center';ctx.textBaseline='middle';
-    // Keep the resting ASCII silhouette stable; only nearby disturbed cells change glyphs.
-    const radius=cellWidth*7;
+    // Reference-inspired impulse field: motion is integrated in grid units and rendered in whole cells.
+    const radius=cellWidth*5;
     const now=performance.now();
-    const influence=hovered?Math.max(0,1-(now-lastPointerMove)/110):0;
-    const tick=Math.floor(now/100);
-    const shuffle=tick!==lastGlyphTick;
+    const movingPointer=hovered&&now-lastPointerMove<50;
+    const tick=Math.floor(now/50);
+    const shuffle=hovered&&!reduced.matches&&tick!==lastGlyphTick;
     if(shuffle)lastGlyphTick=tick;
     const steps=dt>0?Math.max(1,Math.ceil(dt/16.667)):0;
     const h=steps?dt/steps/16.667:0;
     let unsettled=false;
     for(const p of particles){
-      const near=influence>0&&Math.hypot(p.x-pointer.x,p.y-pointer.y)<radius;
-      if(shuffle&&near&&!reduced.matches&&seed(p.phase,tick)<.28)p.char=symbols[Math.floor(seed(p.phase+1,tick)*symbols.length)];
-      else if(!near&&Math.hypot(p.x-p.bx,p.y-p.by)<cellWidth*.3)p.char=p.baseChar;
+      if(shuffle)p.char=symbols[Math.floor(Math.random()*symbols.length)];
       if(reduced.matches){p.x=p.bx;p.y=p.by;p.vx=p.vy=0;}
       else for(let s=0;s<steps;s++){
-        let ax=(p.bx-p.x)*.075,ay=(p.by-p.y)*.075;
-        if(influence>0){
+        let ax=(p.bx-p.x)*.028,ay=(p.by-p.y)*.028;
+        if(movingPointer){
           const dx=p.x-pointer.x,dy=p.y-pointer.y,d=Math.hypot(dx,dy);
           if(d<radius){
-            const impulse=cellWidth*8*(1-d/radius)**2*influence;
+            const impulse=cellWidth*26*(1-d/radius)**2;
             ax+=impulse*(d>.01?dx/d:Math.cos(p.angle));
             ay+=impulse*(d>.01?dy/d:Math.sin(p.angle));
           }
         }
-        const damping=Math.pow(.76,h);
+        const damping=Math.pow(.52,h);
         p.vx=(p.vx+ax*h)*damping;p.vy=(p.vy+ay*h)*damping;
-        const speed=Math.hypot(p.vx,p.vy),limit=cellWidth*2.2;
-        if(speed>limit){p.vx*=limit/speed;p.vy*=limit/speed;}
         p.x+=p.vx*h;p.y+=p.vy*h;
       }
       if(Math.hypot(p.x-p.bx,p.y-p.by)>.08||Math.hypot(p.vx,p.vy)>.08)unsettled=true;
       else{p.x=p.bx;p.y=p.by;p.vx=p.vy=0;}
       if(progress>0){
         ctx.globalAlpha=1;
-        // Interpolate freely while moving; the spring restores the original grid at rest.
-        ctx.fillText(p.char,p.x,p.y);
+        const gx=p.bx+Math.round((p.x-p.bx)/cellWidth)*cellWidth;
+        const gy=p.by+Math.round((p.y-p.by)/cellHeight)*cellHeight;
+        ctx.fillText(p.char,gx,gy);
       }
     }
     ctx.globalAlpha=1;return unsettled;
   }
   function animate(now){
     const dt=previous?Math.min(40,now-previous):16;previous=now;
-    // Time-based easing is stable across different monitor refresh rates.
-    const fadeTime=target>progress?68:95;
-    progress+=(target-progress)*(1-Math.exp(-dt/fadeTime));
+    progress+=(target-progress)*Math.min(1,dt/42);
     if(Math.abs(target-progress)<.008)progress=target;
     const moving=paint(dt);
-    if(progress!==target||moving||(hovered&&!reduced.matches&&performance.now()-lastPointerMove<110)){frame=requestAnimationFrame(animate)}
+    if(progress!==target||moving||(hovered&&!reduced.matches)){frame=requestAnimationFrame(animate)}
     else{frame=0;previous=0}
   }
   function scheduleAscii(){
@@ -377,7 +369,6 @@ if(asciiSwitch){
   asciiSwitch.addEventListener('blur',reset);
   asciiSwitch.addEventListener('pointercancel',reset);
   window.addEventListener('blur',reset);
-  document.addEventListener('visibilitychange',()=>{if(document.hidden)reset()});
   window.addEventListener('resize',rebuild);
   window.addEventListener('hashchange',()=>{reset();if(active==='home')requestAnimationFrame(rebuild)});
   toggle.addEventListener('click',scheduleAscii);
